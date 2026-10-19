@@ -24,3 +24,24 @@ export interface ImportDraft {
   body: string;
   reference: string;
 }
+
+export type MarkKind = 'bold' | 'underline' | 'highlight' | 'note';
+
+export interface TextAnchor {
+  paragraphId: string;
+  start: number;
+  end: number;
+  quote: string;
+  prefix: string;
+  suffix: string;
+}
+
+export interface Annotation {
+  id: string;
+  articleId: string;
+  kind: MarkKind;
+  anchors: TextAnchor[];
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}

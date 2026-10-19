@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ClipboardPaste, X } from 'lucide-react';
 import { associateReferences, clipboardHTML, plainTextHTML, prepareArticle } from './importer';
 import type { Article, ImportDraft } from './model';
+import { referenceLossMessage } from './referenceChanges';
 
 export default function ImportDialog({ onClose, onSave, article }: { onClose: () => void; onSave: (article: Article) => Promise<void>; article?: Article }) {
   const [draft, setDraft] = useState<ImportDraft>({ title: '', source: '', url: '', body: '', reference: article?.referenceText ?? '' });
@@ -15,6 +16,8 @@ export default function ImportDialog({ onClose, onSave, article }: { onClose: ()
   }
   async function save() {
     if (!preview) return;
+    const loss = article ? referenceLossMessage(article, preview) : null;
+    if (loss && !window.confirm(loss)) return;
     setSaving(true);
     try { await onSave(preview); } catch { setError('保存失败，请检查浏览器存储权限。内容仍保留在此窗口。'); setSaving(false); }
   }
@@ -47,6 +50,7 @@ export default function ImportDialog({ onClose, onSave, article }: { onClose: ()
     </div> : <div className="import-preview">
       <div className="preview-summary"><Check size={17} /><span>正文 {preview.paragraphs.length} 段 · 译文 {preview.paragraphs.filter(p => p.translation).length} 段 · 讲解 {preview.paragraphs.filter(p => p.notes).length} 段</span></div>
       {draft.reference.trim() && !preview.paragraphs.some(p => p.translation || p.notes) && <p className="error" role="alert">未能将参考内容对应到正文。请保留参考版本中的英文原段落，或在下方逐段填写译文与讲解；原始参考全文仍会保存。</p>}
+      {article && referenceLossMessage(article, preview) && <p className="reference-warning" role="alert">{referenceLossMessage(article, preview)}</p>}
       <h3>{preview.title}</h3>
       <p className="muted">请核对各段归属，可直接调整译文与讲解。{article ? '此次整理不会修改正文。' : '返回上一步可调整正文。保存后本阶段暂不支持编辑正文。'}</p>
       {preview.paragraphs.map((p, i) => <section className="preview-paragraph" key={p.id}><span className="eyebrow">段落 {String(i + 1).padStart(2, '0')}</span><div className="english preview-english" dangerouslySetInnerHTML={{ __html: p.html }} /><label>对应译文<textarea value={p.translation} rows={2} onChange={e => setPreview({ ...preview, paragraphs: preview.paragraphs.map(x => x.id === p.id ? { ...x, translation: e.target.value } : x) })} /></label><label>词汇讲解<textarea value={p.notes} rows={3} onChange={e => setPreview({ ...preview, paragraphs: preview.paragraphs.map(x => x.id === p.id ? { ...x, notes: e.target.value } : x) })} /></label></section>)}
