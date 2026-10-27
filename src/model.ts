@@ -3,6 +3,7 @@ export interface Paragraph {
   html: string;
   translation: string;
   notes: string;
+  vocabularyEdits?: { original: string; text: string }[];
 }
 
 export interface Article {
@@ -44,4 +45,22 @@ export interface Annotation {
   note: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface KnowledgeEntry {
+  id: string;
+  expression: string;
+  meaning: string;
+  familiarity: 'unfamiliar' | 'familiar' | 'mastered';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Occurrence {
+  id: string;
+  entryId: string;
+  annotationId: string;
+  articleId: string;
+  createdAt: string;
+  reference?: { original: string; annotation: Annotation };
 }

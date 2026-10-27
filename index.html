@@ -4,9 +4,55 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f5f0" />
+    <script>
+      (() => {
+        let theme = 'system';
+        try { const saved = localStorage.getItem('marginalia:theme'); if (saved === 'light' || saved === 'dark') theme = saved; } catch {}
+        const resolved = theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+        document.querySelector('meta[name="theme-color"]').content = resolved === 'dark' ? '#191e1a' : '#fbfaf7';
+        let entered = false;
+        try { entered = document.cookie.split(';').some(value => value.trim() === 'marginalia_welcome=1'); } catch {}
+        document.documentElement.dataset.welcome = entered ? 'entered' : 'pending';
+        window.addEventListener('error', event => {
+          if (!(event.target instanceof HTMLScriptElement) || event.target.type !== 'module') return;
+          const screen = document.getElementById('welcome-screen');
+          if (!screen || entered) return;
+          screen.dataset.phase = 'error';
+          document.getElementById('welcome-status').textContent = '页面未能加载，请重试。';
+          const button = document.getElementById('welcome-enter');
+          button.hidden = false;
+          button.disabled = false;
+          button.querySelector('.welcome-button-zh').textContent = '重新加载';
+          button.querySelector('.welcome-button-en').textContent = 'Try again';
+          button.onclick = () => window.location.reload();
+        }, true);
+      })();
+    </script>
     <meta name="description" content="Marginalia · 在阅读的边缘，留下自己的思考。" />
     <title>Marginalia · 阅读与思考</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/illustrations/welcome-leaf-v1.webp" />
+    <link rel="stylesheet" href="/welcome.css" />
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body>
+    <section id="welcome-screen" data-phase="loading" aria-labelledby="welcome-title">
+      <div class="welcome-content">
+        <h1 id="welcome-title">Marginalia<span>.</span></h1>
+        <div class="welcome-leaf" aria-hidden="true"></div>
+        <p class="welcome-line" lang="en">A little room to grow.</p>
+        <div class="welcome-actions">
+          <p id="welcome-status" role="status">正在打开你的阅读空间…</p>
+          <button id="welcome-enter" type="button" hidden disabled>
+            <span class="welcome-button-zh">翻开这一页</span>
+            <span class="welcome-button-en" lang="en">Turn the page</span><span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <div id="root" inert tabindex="-1"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <noscript><style>#welcome-screen{display:none}</style><p>请启用 JavaScript，以打开你的本地阅读空间。</p></noscript>
+  </body>
 </html>

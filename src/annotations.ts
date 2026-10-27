@@ -59,9 +59,10 @@ export function toggleStyle(article: Article, records: Annotation[], selection: 
 }
 
 // Offsets always refer to the original paragraph's text, including across inline HTML nodes.
-export function decorateParagraph(paragraph: Paragraph, records: Annotation[]): string {
+export function decorateParagraph(paragraph: Paragraph, records: Annotation[], references: Annotation[] = []): string {
   const doc = new DOMParser().parseFromString(cleanHTML(paragraph.html), 'text/html');
-  const spans = records.flatMap(record => record.anchors.filter(a => a.paragraphId === paragraph.id && validAnchor(paragraph, a)).map(anchor => ({ record, anchor })));
+  const referenceIds = new Set(references.map(r => r.id));
+  const spans = [...records, ...references].flatMap(record => record.anchors.filter(a => a.paragraphId === paragraph.id && validAnchor(paragraph, a)).map(anchor => ({ record, anchor })));
   if (!spans.length) return doc.body.innerHTML;
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
@@ -81,10 +82,10 @@ export function decorateParagraph(paragraph: Paragraph, records: Annotation[]): 
       if (!active.length) { fragment.append(doc.createTextNode(text)); continue; }
       const span = doc.createElement('span');
       span.textContent = text;
-      span.className = [...new Set(active.map(s => `user-${s.record.kind}`))].join(' ');
+      span.className = [...new Set(active.map(s => referenceIds.has(s.record.id) ? 'reference-word' : `user-${s.record.kind}`))].join(' ');
       span.dataset.annotationIds = [...new Set(active.map(s => s.record.id))].join(' ');
       span.setAttribute('role', 'button'); span.tabIndex = 0;
-      span.setAttribute('aria-label', active.some(s => s.record.kind === 'note') ? '查看此处批注' : '查看此处标记');
+      span.setAttribute('aria-label', active.some(s => referenceIds.has(s.record.id)) ? '查看原文词汇讲解' : active.some(s => s.record.kind === 'note') ? '查看此处批注' : '查看此处标记');
       fragment.append(span);
     }
     node.replaceWith(fragment);

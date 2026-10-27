@@ -1,0 +1,20 @@
+/* Original generated stationery, v2. Earlier background assets remain in public/backgrounds. */
+:root{--botanical-paper:#fbfaf7;--botanical-edge:url('/backgrounds/paper-clematis-letter-v2.webp');--botanical-opacity:.65;--botanical-wash:rgba(247,247,234,.2);--botanical-grain:rgba(82,104,58,.035);--botanical-sidebar:rgba(108,137,81,.09)}
+:root[data-theme=dark]{--botanical-paper:var(--night-bg);--botanical-edge:url('/backgrounds/night-creeper-letter-v2.webp');--botanical-opacity:.75;--botanical-wash:oklch(0.25 0.025 145 / .08);--botanical-grain:rgba(200,215,170,.025);--botanical-sidebar:rgba(150,180,112,.055)}
+.workspace{position:relative;isolation:isolate;background:transparent}
+.workspace::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(var(--botanical-wash),var(--botanical-wash)),var(--botanical-edge);background-position:right top;background-size:cover;background-repeat:no-repeat;opacity:var(--botanical-opacity);mask-image:linear-gradient(to left,#000 0%,rgba(0,0,0,.85) 12%,rgba(0,0,0,.4) 35%,rgba(0,0,0,.22) 65%,rgba(0,0,0,.16))}
+.workspace::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--botanical-grain) .65px,transparent .85px),radial-gradient(ellipse at 3% 0%,var(--botanical-sidebar),transparent 45%);background-size:5px 5px,100% 100%}
+:root[data-theme=dark] .workspace::before{mask-image:linear-gradient(to left,rgba(0,0,0,.95),rgba(0,0,0,.8) 12%,rgba(0,0,0,.44) 35%,rgba(0,0,0,.22) 65%,rgba(0,0,0,.16))}
+.main-scroll{background:transparent}
+:root[data-theme=dark] :is(.workspace,.main-scroll){background:transparent}
+.topbar{background:color-mix(in srgb,var(--botanical-paper) 91%,transparent)}
+.sidebar{background-image:radial-gradient(ellipse at top left,var(--botanical-sidebar),transparent 55%)}
+.home-hero{position:relative}.home-intro{position:relative;z-index:1}
+.home-reading-card{background:color-mix(in srgb,var(--botanical-paper) 92%,transparent)}
+.home-destination{background:color-mix(in srgb,var(--botanical-paper) 95%,transparent)}
+.reader-layout{background:linear-gradient(90deg,transparent,var(--botanical-paper) 12%,var(--botanical-paper) 88%,transparent)}
+/* Keep large page sections transparent so their edges never cut into the shared backdrop. */
+.library-page,.knowledge-page,.lj-overview,.lj-trend{background:transparent}
+@media(max-width:760px){.workspace::before{opacity:calc(var(--botanical-opacity) * .45);background-size:auto 100%;mask-image:linear-gradient(to left,#000,transparent 83%)}:root[data-theme=dark] .workspace::before{opacity:.32;mask-image:linear-gradient(to left,rgba(0,0,0,.8),rgba(0,0,0,.25) 45%,transparent 90%)}.reader-layout{background:var(--botanical-paper)}.home-intro{background:transparent}.workspace::after{background-size:6px 6px,100% 100%}}
+@media print{.workspace::before,.workspace::after{display:none}}
+

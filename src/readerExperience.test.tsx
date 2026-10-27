@@ -20,6 +20,7 @@ beforeEach(() => {
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);
   window.history.replaceState(null, '', '/'); localStorage.clear();
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: vi.fn() });
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
   storage.load.mockReset().mockResolvedValue([]); storage.save.mockReset().mockResolvedValue(undefined);
 });
 afterEach(async () => {
@@ -29,20 +30,20 @@ const button = (text: string) => Array.from(document.querySelectorAll<HTMLButton
 const article = () => prepareArticle({ title: 'Article', source: 'Test', url: '', body: '<p>First paragraph.</p><p>Second paragraph.</p>', reference: '' });
 
 describe('library navigation', () => {
-  it('starts on the library and browser back/forward navigates inside the app', async () => {
+  it('starts on home and browser back/forward navigates inside the app', async () => {
     function Harness() {
-      const { articleId, navigate } = useNavigation();
-      return <><p data-route>{articleId || 'library'}</p><button onClick={() => navigate('sample')}>Open</button><button onClick={() => navigate(null)}>Library</button></>;
+      const { articleId, navigate, page } = useNavigation();
+      return <><p data-route>{articleId || page}</p><button onClick={() => navigate('sample')}>Open</button><button onClick={() => navigate(null)}>Library</button></>;
     }
     await act(async () => root.render(<Harness />));
-    expect(container.querySelector('[data-route]')?.textContent).toBe('library');
+    expect(container.querySelector('[data-route]')?.textContent).toBe('home');
     await act(async () => button('Open').click());
     expect(articleFromHash()).toBe('sample');
     await act(async () => {
       const moved = new Promise<void>(resolve => window.addEventListener('popstate', () => resolve(), { once: true }));
       window.history.back(); await moved;
     });
-    expect(container.querySelector('[data-route]')?.textContent).toBe('library');
+    expect(container.querySelector('[data-route]')?.textContent).toBe('home');
     await act(async () => {
       const moved = new Promise<void>(resolve => window.addEventListener('popstate', () => resolve(), { once: true }));
       window.history.forward(); await moved;

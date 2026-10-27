@@ -232,7 +232,9 @@ export function validateBackup(value: unknown): Article[] {
       if (!p || typeof p.id !== 'string' || !p.id || paragraphIds.has(p.id) || typeof p.html !== 'string' || !textOf(cleanHTML(p.html)).trim() ||
         typeof p.translation !== 'string' || typeof p.notes !== 'string') throw new Error('备份中存在无效的正文段落。');
       paragraphIds.add(p.id);
-      return { id: p.id, html: cleanHTML(p.html), translation: p.translation, notes: p.notes };
+      if (p.vocabularyEdits !== undefined && (!Array.isArray(p.vocabularyEdits) || p.vocabularyEdits.some(edit => !edit || typeof edit.original !== 'string' || !edit.original.trim() || typeof edit.text !== 'string' || !edit.text.trim()) || new Set(p.vocabularyEdits.map(edit => edit.original)).size !== p.vocabularyEdits.length)) throw new Error('备份中存在无效或重复的词条编辑内容。');
+      return { id: p.id, html: cleanHTML(p.html), translation: p.translation, notes: p.notes,
+        ...(p.vocabularyEdits ? { vocabularyEdits: p.vocabularyEdits.map(edit => ({ original: edit.original, text: edit.text })) } : {}) };
     });
     return { id: a.id, title: a.title, source: a.source, url: a.url, createdAt: a.createdAt, referenceText: a.referenceText,
       unmatchedReference: a.unmatchedReference, paragraphs, sample: a.sample === true };
