@@ -17,6 +17,7 @@ import { useNavigation } from './navigation';
 import { readFontSize, useReadingPosition } from './readingPosition';
 import SaveStatus, { type SaveState } from './SaveStatus';
 import { updateWelcome } from './welcome';
+import { consumeClip } from './clipImport';
 
 function Reference({ label, children, detailId }: { label: string; children: string; detailId?: string }) {
   return <details className="reference" data-reading-detail={detailId}><summary><ChevronRight size={14} />{label}</summary><div className="reference-content">{children}</div></details>;
@@ -43,6 +44,14 @@ export default function App() {
   const [error, setError] = useState('');
   useEffect(() => { if (!loading) updateWelcome(error); }, [loading, error]);
   const [importing, setImporting] = useState(false);
+  const [clipMaterial, setClipMaterial] = useState<string>();
+  const clipChecked = useRef(false);
+  useEffect(() => {
+    if (clipChecked.current) return;
+    clipChecked.current = true;
+    try { const material = consumeClip(sessionStorage); if (material) { setClipMaterial(material); setImporting(true); } }
+    catch (e) { setError((e as Error).message); }
+  }, []);
   const [referenceArticle, setReferenceArticle] = useState<Article | undefined>();
   const [backup, setBackup] = useState(false);
   const [search, setSearch] = useState('');
@@ -89,7 +98,7 @@ export default function App() {
     }
     setSaveState({ articleId: article.id, phase: 'saved' });
     setArticles(items => [article, ...items.filter(item => item.id !== article.id)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-    setActiveId(article.id); setImporting(false); setReferenceArticle(undefined); setNotice('文章已保存到此浏览器');
+    setActiveId(article.id); setImporting(false); setClipMaterial(undefined); setReferenceArticle(undefined); setNotice('文章已保存到此浏览器');
   }
 
   async function deleteArticle(article: Article) {
@@ -113,7 +122,7 @@ export default function App() {
     try {
       const restored = readBackup(JSON.parse(await selected.text()));
       if (!window.confirm(`备份包含 ${restored.articles.length} 篇文章、${restored.annotations.length} 条批注与标记及 ${restored.knowledge.length} 条知识。恢复将替换当前全部 ${articles.length} 篇文章、批注与标记及知识库，请先导出当前数据。继续恢复吗？`)) return;
-      await restoreArticles(restored.articles, restored.annotations, restored.knowledge, restored.occurrences);
+      await restoreArticles(restored.articles, restored.annotations, restored.knowledge, restored.occurrences, restored.baskets);
       setArticles(await loadArticles()); resetNavigation(); setBackup(false); setNotice('备份已恢复');
     } catch (e) { setError(`恢复失败：${e instanceof Error ? e.message : '文件无法读取'}。现有数据未被替换。`); }
   }
@@ -129,7 +138,7 @@ export default function App() {
       <button className={`nav-item ${page === 'knowledge' ? 'selected' : ''}`} onClick={openKnowledge}><Bookmark size={18} />知识库</button>
       <button className={`nav-item ${page === 'journey' ? 'selected' : ''}`} onClick={openJourney}><Clock3 size={18} />学习历程</button></div>
       <div className="sidebar-section"><div className="nav-label">最近导入</div><div className="recent-articles" tabIndex={0} role="region" aria-label="最近导入文章">{articles.slice(0, 3).map(a => <button key={a.id} className={`recent-article ${activeId === a.id ? 'active' : ''}`} onClick={() => setActiveId(a.id)}><span className="recent-dot" /><span>{a.title}</span></button>)}</div></div>
-      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(!backup)} aria-expanded={backup}><ShieldCheck size={16} /><span>本地存储与备份</span><ChevronDown size={13} /></button><span className="version">MARGINALIA · 阅读原型 v0.1</span></div>
+      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(!backup)} aria-expanded={backup}><ShieldCheck size={16} /><span>本地存储与备份</span><ChevronDown size={13} /></button><span className="version">Marginalia</span></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div>{page !== 'journey' && <span className="topbar-motto">A little reading, a lasting thought.</span>}<div className="topbar-appearance"><ThemeSwitcher /><div className="local-status"><span />仅保存在此浏览器</div></div></header>
@@ -152,7 +161,7 @@ export default function App() {
         </div> : <div className="library-page"><div className="library-heading"><div><span className="eyebrow">YOUR PERSONAL LIBRARY</span><h1>给思考，留一点页边。</h1><p>从一篇文章开始，让每一次阅读有所留下。</p></div><span className="library-decoration">m<span>✳</span></span></div><div className="library-controls"><h2>全部文章 <span>{articles.length}</span></h2><label className="search-field"><Search size={16} /><input placeholder="搜索文章标题" aria-label="搜索文章标题" value={search} onChange={e => setSearch(e.target.value)} /></label></div><div className="article-list">{filtered.map((a, i) => <div className="article-row" key={a.id}><span className="row-number">{String(i + 1).padStart(2, '0')}</span><button className="article-row-main" onClick={() => setActiveId(a.id)}><div className="row-meta">{a.source || '个人导入'}<span>·</span>{wordCount(a)} 词{a.sample && <span className="sample-badge">示例</span>}</div><h3>{a.title}</h3><span className="row-date">{new Date(a.createdAt).toLocaleDateString('zh-CN')} 导入</span></button><button className="icon-button delete-button" aria-label={`删除文章 ${a.title}`} onClick={() => deleteArticle(a)}><Trash2 size={16} /></button><button className="icon-button" aria-label={`阅读 ${a.title}`} onClick={() => setActiveId(a.id)}><ArrowUpRight size={20} /></button></div>)}</div>{!filtered.length && <div className="empty-state"><FileText size={30} /><h3>{search ? '没有找到这篇文章' : '你的下一篇阅读，从这里开始'}</h3><p>{search ? '换一个标题关键词试试。' : '粘贴英文正文，创建你的第一篇阅读。'}</p>{!search && <button className="primary-button" onClick={() => setImporting(true)}><Plus size={16} />导入文章</button>}</div>}<div className="library-footnote"><Settings2 size={15} />阅读后打开「整理本篇」，将值得留下的批注收藏到知识库。</div></div>}
       </main>{drawerOpen && active && page === 'reader' && <div className="annotation-panel-host" ref={setPanelHost} />}</div>
     </div>
-    {(importing || referenceArticle) && <ImportDialog article={referenceArticle} onClose={() => { setImporting(false); setReferenceArticle(undefined); }} onSave={saveArticle} />}
+    {(importing || referenceArticle) && <ImportDialog initialMaterial={clipMaterial} article={referenceArticle} onClose={() => { setImporting(false); setClipMaterial(undefined); setReferenceArticle(undefined); }} onSave={saveArticle} />}
     {notice && <div className="toast" role="status"><Check size={16} />{notice}</div>}
   </div>;
 }

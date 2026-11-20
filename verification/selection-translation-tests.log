@@ -1,0 +1,258 @@
+
+ RUN  v3.2.7 C:/Users/任齐翔/Desktop/ENGlearningWeb
+
+ ✓ src/knowledgeExperience.test.tsx (2 tests) 1521ms
+   ✓ organizes source explanations and personal notes without including plain highlights  718ms
+   ✓ collects, edits and uncollects automatic entries without generating personal notes  802ms
+ ✓ src/collectionExperience.test.tsx (4 tests) 1169ms
+   ✓ assigns an expression to multiple persisted baskets, and removal only changes the selected basket  602ms
+ ✓ src/journeyIntegration.test.tsx (4 tests) 651ms
+   ✓ keeps cumulative and current streak metrics independent of week/month selection  334ms
+stdout | verification/import-mode-comparison.test.ts > evaluates saved mode-comparison calls without issuing any new requests
+[{"sample":"china-daily","mode":"A-current","status":200,"seconds":5.011,"usage":{"prompt_tokens":2353,"completion_tokens":1182,"total_tokens":3535,"prompt_tokens_details":{"cached_tokens":2176},"prompt_cache_hit_tokens":2176,"prompt_cache_miss_tokens":177},"finishReason":"stop","referenceTerms":0,"rawParagraphs":25,"matchedExpectedParagraphs":23,"expectedParagraphs":23,"extraParagraphs":["The author is a French political scientist and socialist intellectual.","The views don't necessarily reflect those of China Daily."],"rawVocabulary":0,"acceptedVocabulary":0,"clickableVocabulary":0,"unmatchedCharacters":231,"stage":"checked"},{"sample":"china-daily","mode":"B-structure-first","status":200,"seconds":5.059,"usage":{"prompt_tokens":2621,"completion_tokens":1167,"total_tokens":3788,"prompt_tokens_details":{"cached_tokens":1024},"prompt_cache_hit_tokens":1024,"prompt_cache_miss_tokens":1597},"finishReason":"stop","referenceTerms":0,"rawParagraphs":23,"matchedExpectedParagraphs":23,"expectedParagraphs":23,"extraParagraphs":[],"rawVocabulary":0,"acceptedVocabulary":0,"clickableVocabulary":0,"unmatchedCharacters":387,"stage":"checked"},{"sample":"china-daily","mode":"C-structure-thinking","status":200,"seconds":14.814,"usage":{"prompt_tokens":2646,"completion_tokens":3252,"total_tokens":5898,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":2084},"prompt_cache_hit_tokens":0,"prompt_cache_miss_tokens":2646},"finishReason":"stop","referenceTerms":0,"rawParagraphs":23,"matchedExpectedParagraphs":23,"expectedParagraphs":23,"extraParagraphs":[],"rawVocabulary":0,"acceptedVocabulary":0,"clickableVocabulary":0,"unmatchedCharacters":386,"stage":"checked"},{"sample":"worlds","mode":"A-current","status":200,"seconds":20.254,"usage":{"prompt_tokens":7026,"completion_tokens":5819,"total_tokens":12845,"prompt_tokens_details":{"cached_tokens":6784},"prompt_cache_hit_tokens":6784,"prompt_cache_miss_tokens":242},"finishReason":"stop","referenceTerms":26,"rawParagraphs":9,"matchedExpectedParagraphs":8,"expectedParagraphs":8,"extraParagraphs":["Bilibili Gaming defeat Gen.G to be crowned Worlds 2026 champions"],"rawVocabulary":26,"acceptedVocabulary":26,"clickableVocabulary":26,"unmatchedCharacters":0,"stage":"checked"},{"sample":"worlds","mode":"B-structure-first","status":200,"seconds":19.835,"usage":{"prompt_tokens":7294,"completion_tokens":5507,"total_tokens":12801,"prompt_tokens_details":{"cached_tokens":1280},"prompt_cache_hit_tokens":1280,"prompt_cache_miss_tokens":6014},"finishReason":"stop","referenceTerms":26,"stage":"invalid-json"},{"sample":"worlds","mode":"C-structure-thinking","status":200,"seconds":90.006,"referenceTerms":26,"stage":"request-failed","error":"timeout"},{"sample":"outage","mode":"A-current","status":200,"seconds":19.122,"usage":{"prompt_tokens":6726,"completion_tokens":5560,"total_tokens":12286,"prompt_tokens_details":{"cached_tokens":6528},"prompt_cache_hit_tokens":6528,"prompt_cache_miss_tokens":198},"finishReason":"stop","referenceTerms":30,"rawParagraphs":10,"matchedExpectedParagraphs":10,"expectedParagraphs":10,"extraParagraphs":[],"rawVocabulary":30,"acceptedVocabulary":30,"clickableVocabulary":30,"unmatchedCharacters":0,"stage":"checked"},{"sample":"outage","mode":"B-structure-first","status":200,"seconds":19.159,"usage":{"prompt_tokens":6994,"completion_tokens":5569,"total_tokens":12563,"prompt_tokens_details":{"cached_tokens":1280},"prompt_cache_hit_tokens":1280,"prompt_cache_miss_tokens":5714},"finishReason":"stop","referenceTerms":30,"rawParagraphs":10,"matchedExpectedParagraphs":10,"expectedParagraphs":10,"extraParagraphs":[],"rawVocabulary":31,"acceptedVocabulary":31,"clickableVocabulary":31,"unmatchedCharacters":32,"stage":"checked"},{"sample":"outage","mode":"C-structure-thinking","status":200,"seconds":79.849,"usage":{"prompt_tokens":7019,"completion_tokens":17205,"total_tokens":24224,"prompt_tokens_details":{"cached_tokens":1280},"completion_tokens_details":{"reasoning_tokens":11814},"prompt_cache_hit_tokens":1280,"prompt_cache_miss_tokens":5739},"finishReason":"stop","referenceTerms":30,"rawParagraphs":10,"matchedExpectedParagraphs":10,"expectedParagraphs":10,"extraParagraphs":[],"rawVocabulary":32,"acceptedVocabulary":31,"clickableVocabulary":31,"unmatchedCharacters":182,"stage":"checked"}]
+
+ ✓ verification/import-mode-comparison.test.ts (1 test) 636ms
+   ✓ evaluates saved mode-comparison calls without issuing any new requests  634ms
+ ✓ src/readerExperience.test.tsx (9 tests) 378ms
+ ✓ src/homeExperience.test.tsx (4 tests) 471ms
+ ✓ src/referenceCollection.test.ts (3 tests) 439ms
+ ✓ src/ImportDialog.test.tsx (6 tests) 309ms
+ ✓ src/knowledgeTerm.test.ts (4 tests) 262ms
+ ✓ src/readerSidebar.test.tsx (4 tests) 307ms
+ ✓ src/clipImport.test.ts (5 tests) 215ms
+ ✓ src/knowledge.test.ts (6 tests) 186ms
+stdout | verification/china-daily-import.test.ts > imports the actual China Daily extraction with empty translations and vocabulary
+{"title":"Modernization rooted in Chinese cultural heritage","seconds":4.773,"paragraphs":25,"substantiveParagraphsPreserved":23,"translations":0,"vocabulary":0,"extraParagraphs":["The author is a French political scientist and socialist intellectual.","The views don't necessarily reflect those of China Daily."],"unmatched":"\n链接：\n\n\n\nIf you have a specific expertise, or would like to share your thought about our stories, then send us your writings at opinion@chinadaily.com.cn, and comment@chinadaily.com.cn.\n\nAI 待确认：投稿联系方式，属于广告/导航类互动信息，非文章正文。","originalPreserved":true}
+
+ ✓ verification/china-daily-import.test.ts (1 test) 196ms
+ ✓ src/welcome.test.ts (9 tests) 165ms
+ ✓ src/vocabularyStore.test.ts (4 tests) 215ms
+ ✓ src/annotations.test.ts (9 tests) 135ms
+ ✓ src/vocabularyExperience.test.tsx (1 test) 205ms
+ ✓ src/importer.test.ts (21 tests) 193ms
+stdout | verification/prompt-v2.test.ts > verifies three real prompt results without invoking AI-import recovery
+[{"run":1,"seconds":1.945,"paragraphs":8,"translationParagraphs":8,"expectedNoteLines":81,"aiNoteLines":81,"vocabularyEntries":27,"clickableVocabularyEntries":27,"recoveredByLocalRules":0},{"run":2,"seconds":1.342,"paragraphs":8,"translationParagraphs":8,"expectedNoteLines":81,"aiNoteLines":81,"vocabularyEntries":27,"clickableVocabularyEntries":27,"recoveredByLocalRules":0},{"run":3,"seconds":1.516,"paragraphs":8,"translationParagraphs":8,"expectedNoteLines":81,"aiNoteLines":81,"vocabularyEntries":27,"clickableVocabularyEntries":27,"recoveredByLocalRules":0}]
+
+ ✓ verification/prompt-v2.test.ts (1 test) 175ms
+ ✓ src/selectionTranslation.test.tsx (2 tests) 122ms
+stdout | verification/outage.test.ts > records malformed JSON and checks the next real result independently
+{"first":{"httpStatus":200,"finishReason":"stop","issue":"invalid-json-missing-string-terminator-near-herd"},"second":{"paragraphs":10,"aiVocabulary":30,"sourceVerifiedVocabulary":30,"clickableVocabulary":30,"unmatched":0,"originalPreserved":true}}
+
+ ✓ verification/outage.test.ts (1 test) 166ms
+ ✓ src/db.test.ts (6 tests) 137ms
+stdout | verification/semantic-worlds.test.ts > checks the complete authorized article using the semantic plan without vocabulary recovery
+{"seconds":19.532,"paragraphs":8,"aiTerms":26,"acceptedTerms":26,"clickableTerms":26,"terms":[{"term":"crown","expressions":["crowned"]},{"term":"legend","expressions":["Legends"]},{"term":"notably","expressions":["notably"]},{"term":"adversity","expressions":["adversity"]},{"term":"claim","expressions":["claim"]},{"term":"powerhouse","expressions":["powerhouse"]},{"term":"tournament","expressions":["tournament"]},{"term":"fall short","expressions":["falling short"]},{"term":"streak","expressions":["streak"]},{"term":"straight","expressions":["straight"]},{"term":"bow out","expressions":["bow out"]},{"term":"consolation","expressions":["consolation"]},{"term":"elude","expressions":["elude"]},{"term":"split","expressions":["Splits"]},{"term":"auspicious","expressions":["auspicious"]},{"term":"upset","expressions":["upset"]},{"term":"bounce back","expressions":["bounce back"]},{"term":"rival","expressions":["rivals"]},{"term":"reverse","expressions":["reverse"]},{"term":"sweep","expressions":["swept"]},{"term":"bane","expressions":["bane"]},{"term":"Grim Reaper","expressions":["grim reaper"]},{"term":"quarterfinal","expressions":["quarterfinals"]},{"term":"knock out","expressions":["knocked out"]},{"term":"defending champion","expressions":["defending champions"]},{"term":"semifinal","expressions":["semifinals"]}],"unmatched":0,"originalPreserved":true,"localVocabularyRecovery":false}
+
+ ✓ verification/semantic-worlds.test.ts (1 test) 158ms
+ ✓ src/pasteImporter.test.ts (7 tests) 116ms
+ ✓ src/collection.test.ts (2 tests) 132ms
+stdout | verification/worlds-article.test.ts > verifies the user-provided Worlds article through AI conversion and vocabulary anchoring
+{
+  "paragraphs": 8,
+  "entries": 27,
+  "clickableEntries": 27,
+  "unmatchedCharacters": 0,
+  "terms": [
+    [
+      {
+        "term": "crown",
+        "anchors": [
+          "crowned"
+        ]
+      },
+      {
+        "term": "legend",
+        "anchors": [
+          "Legends"
+        ]
+      },
+      {
+        "term": "notably",
+        "anchors": [
+          "notably"
+        ]
+      },
+      {
+        "term": "adversity",
+        "anchors": [
+          "adversity"
+        ]
+      },
+      {
+        "term": "claim",
+        "anchors": [
+          "claim"
+        ]
+      },
+      {
+        "term": "powerhouse",
+        "anchors": [
+          "powerhouse"
+        ]
+      },
+      {
+        "term": "tournament",
+        "anchors": [
+          "tournament"
+        ]
+      }
+    ],
+    [
+      {
+        "term": "fall short",
+        "anchors": [
+          "falling short"
+        ]
+      },
+      {
+        "term": "streak",
+        "anchors": [
+          "streak"
+        ]
+      },
+      {
+        "term": "straight",
+        "anchors": [
+          "straight"
+        ]
+      }
+    ],
+    [],
+    [
+      {
+        "term": "bow out",
+        "anchors": [
+          "bow out"
+        ]
+      },
+      {
+        "term": "consolation",
+        "anchors": [
+          "consolation"
+        ]
+      },
+      {
+        "term": "elude",
+        "anchors": [
+          "elude"
+        ]
+      }
+    ],
+    [
+      {
+        "term": "split",
+        "anchors": [
+          "Splits"
+        ]
+      }
+    ],
+    [
+      {
+        "term": "auspicious",
+        "anchors": [
+          "auspicious"
+        ]
+      },
+      {
+        "term": "upset",
+        "anchors": [
+          "upset"
+        ]
+      },
+      {
+        "term": "bounce back",
+        "anchors": [
+          "bounce back"
+        ]
+      },
+      {
+        "term": "bounce",
+        "anchors": [
+          "bounce"
+        ]
+      }
+    ],
+    [
+      {
+        "term": "rival",
+        "anchors": [
+          "rivals"
+        ]
+      },
+      {
+        "term": "reverse",
+        "anchors": [
+          "reverse"
+        ]
+      },
+      {
+        "term": "sweep",
+        "anchors": [
+          "sweep"
+        ]
+      },
+      {
+        "term": "bane",
+        "anchors": [
+          "bane"
+        ]
+      }
+    ],
+    [
+      {
+        "term": "Grim Reaper",
+        "anchors": [
+          "grim reaper"
+        ]
+      },
+      {
+        "term": "quarterfinal",
+        "anchors": [
+          "quarterfinals"
+        ]
+      },
+      {
+        "term": "knock out",
+        "anchors": [
+          "knocked out"
+        ]
+      },
+      {
+        "term": "defending champion",
+        "anchors": [
+          "defending champions"
+        ]
+      },
+      {
+        "term": "semifinal",
+        "anchors": [
+          "semifinals"
+        ]
+      }
+    ]
+  ]
+}
+
+ ✓ verification/worlds-article.test.ts (1 test) 158ms
+ ✓ src/vocabulary.test.ts (9 tests) 102ms
+ ✓ src/aiImporter.test.ts (11 tests) 115ms
+stdout | verification/semantic-live.test.ts > verifies saved real API outputs through source checking, vocabulary anchors and backup restore
+[{"name":"同一行中英混排与自由讲解","seconds":1.109,"paragraphs":1,"terms":["claim"],"expressions":["claimed"],"sourceChecksPassed":true,"unmatchedCharacters":0,"localVocabularyRecovery":false},{"name":"文末集中解释与不规则词形","seconds":0.844,"paragraphs":2,"terms":["go through","bounce back"],"expressions":["went through","bounced back"],"sourceChecksPassed":true,"unmatchedCharacters":0,"localVocabularyRecovery":false},{"name":"纯英文不补译文","seconds":1.297,"paragraphs":2,"terms":[],"expressions":[],"sourceChecksPassed":true,"unmatchedCharacters":0,"localVocabularyRecovery":false},{"name":"口语解释没有音标或固定关键词","seconds":0.607,"paragraphs":1,"terms":["fall apart"],"expressions":["fell apart"],"sourceChecksPassed":true,"unmatchedCharacters":0,"localVocabularyRecovery":false}]
+
+ ✓ verification/semantic-live.test.ts (1 test) 76ms
+ ✓ src/theme.test.tsx (5 tests) 97ms
+ ✓ src/semanticArticle.test.ts (6 tests) 71ms
+ ✓ src/useHitokoto.test.tsx (6 tests) 45ms
+ ✓ src/journey.test.ts (8 tests) 63ms
+ ✓ src/translateArticle.test.ts (1 test) 54ms
+ ✓ src/semanticImport.test.ts (6 tests) 5ms
+ ✓ src/activityClock.test.ts (4 tests) 3ms
+ ✓ server/deepseek.test.ts (11 tests) 50ms
+ ✓ server/translate.test.ts (5 tests) 14ms
+ ✓ server/selectionTranslation.test.ts (8 tests) 7ms
+
+ Test Files  39 passed (39)
+      Tests  199 passed (199)
+   Start at  14:17:44
+   Duration  61.29s (transform 1.03s, setup 0ms, collect 7.86s, tests 9.52s, environment 29.60s, prepare 5.66s)
+

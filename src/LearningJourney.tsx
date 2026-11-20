@@ -31,10 +31,6 @@ export default function LearningJourney({ config, intervals, error, tracking, qu
   const dates: string[] = [];
   for (let date = startKey; date < nextKey; date = addDays(date, 1)) dates.push(date);
   const cumulativeDays = Object.values(totals).filter(ms => ms > 0).length;
-  const activeDays = dates.filter(date => (totals[date] ?? 0) > 0).length;
-  const previousActive = new Set(merged.filter(i => i.end > range.previousStart && i.start < range.previousEnd).flatMap(i => {
-    const keys = []; for (let date = dayKey(Math.max(i.start, range.previousStart), zone); date <= dayKey(Math.min(i.end, range.previousEnd) - 1, zone); date = addDays(date, 1)) keys.push(date); return keys;
-  })).size;
   let streak = 0, cursor = (totals[today] ?? 0) > 0 ? today : addDays(today, -1);
   while ((totals[cursor] ?? 0) > 0) { streak++; cursor = addDays(cursor, -1); }
   const delta = !comparable ? '暂无可比数据' : previous === 0 ? total === 0 ? '与上期相比无变化' : `较上期新增 ${formatMinutes(total)} 分钟` : `${total >= previous ? '增加' : '减少'} ${Math.abs((total - previous) / previous * 100).toFixed(1)}%`;
@@ -45,7 +41,7 @@ export default function LearningJourney({ config, intervals, error, tracking, qu
   const weeks: string[][] = [];
   for (let date = gridStart; date <= today; date = addDays(date, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(date, i)));
   function dateText(key: string) { return key.replaceAll('-', '.'); }
-  function timestampText(timestamp: number) { return new Intl.DateTimeFormat('zh-CN', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(timestamp); }
+
   function status(date: string) { return date > today ? '未来日期' : date === today ? '进行中' : date < firstDay ? '未记录' : date === firstDay ? '开始记录日，数据可能不足一天' : '已记录'; }
   function label(date: string) { return `${dateText(date)}，${status(date)}${date < firstDay || date > today ? '' : `，${formatMinutes(totals[date] ?? 0)} 分钟`}`; }
   function showTooltip(date: string, button: HTMLButtonElement) {
@@ -64,11 +60,11 @@ export default function LearningJourney({ config, intervals, error, tracking, qu
         <div className="lj-stat" tabIndex={0}><span><CalendarDays size={15} />累计活跃天数</span><div><strong>{cumulativeDays}</strong><span>天</span></div><p>自 {dateText(firstDay)} 起累计</p></div>
         <div className="lj-stat" tabIndex={0}><span><Flame size={15} />当前连续活跃</span><div><strong>{streak}</strong><span>天</span></div><p>今日未活跃时，从昨日向前衔接</p></div>
       </div>
-      <details className="lj-comparison"><summary>同期对比与数据范围</summary><div><p>本期：{timestampText(range.start)} — {timestampText(range.end)}<br />对比：{timestampText(range.previousStart)} — {timestampText(range.previousEnd)}</p><p>所选周期活跃 {activeDays} 天{comparable ? `，较上期${activeDays >= previousActive ? '多' : '少'} ${Math.abs(activeDays - previousActive)} 天。` : '；对比数据不足。'}累计活跃天数与当前连续活跃按全部记录计算，不随周期切换。</p>{range.unequal && <p>上月不存在对应日号，使用上月完整月份，两段日期范围不同。</p>}{!comparable && <p>对比期早于开始记录时间，暂无可比数据。</p>}{range.start < config.startedAt && <p>本期包含未采集时间，仅展示已记录的投入。</p>}</div></details>
+
     </section>
     <section className="lj-trend" aria-label="学习趋势"><div className="lj-section-head"><div><h2>学习趋势</h2><p>{period === 'week' ? '每周' : '每月'}视图 · 按日查看有效学习时长</p></div><span className="lj-unit">分钟 / 日</span></div>
       <div className="lj-chart"><div className="lj-axis"><span>{Math.ceil(max)}</span><span>{Math.ceil(max / 2)}</span><span>0</span></div><div className="lj-bars">{dates.map((date, index) => <div className="lj-bar-column" key={date}><button className={`lj-bar-track ${date < firstDay ? 'is-unknown' : ''} ${date > today ? 'is-future' : ''} ${date === today ? 'is-today' : ''} ${trendDay === date ? 'is-chosen' : ''}`} disabled={date > today} aria-label={label(date)} aria-pressed={trendDay === date} onFocus={() => setTrendDay(date)} onClick={() => setTrendDay(date)}><span style={{ height: `${Math.min(100, (totals[date] ?? 0) / 60000 / max * 100)}%` }} />{date < firstDay && <i>—</i>}</button><span className="lj-date-label">{period === 'week' ? ['一', '二', '三', '四', '五', '六', '日'][index] : Number(date.slice(8))}</span></div>)}</div></div>
-      <div className="lj-trend-caption" aria-live="polite">{trendDay ? label(trendDay) : `所选周期活跃 ${activeDays} 天。点击柱形查看时长；今日进行中，未来日期不计入。`}</div>
+
     </section>
     <section className="lj-calendar" aria-label="活跃热力图"><div className="lj-section-head"><div><h2>积累的日子</h2><p>{dateText(heatStart)} — {dateText(today)} · 近 12 个月</p></div><span className="lj-unit">每日主动使用时长</span></div>
       <div className="lj-calendar-scroll"><div className="lj-heatmap"><div className="lj-weekdays"><span>一</span><span>三</span><span>五</span><span>日</span></div><div className="lj-weeks" onKeyDown={event => {

@@ -6,6 +6,21 @@ import type { Paragraph } from './model';
 
 const paragraph = (text: string): Paragraph => ({ id: 'p', html: `<p>${text}</p>`, notes: '', translation: '' });
 describe('imported vocabulary entries', () => {
+  it('recognizes Markdown hard-break suffixes without altering explanations', () => {
+    const notes = 'Grim Reaper\\\n\\\n表示“死神”，英文解释为“death”。\\\n\\\nknock out\\\n\\\n1）表示“使失去知觉”。\\\n2）表示“淘汰”。\\\n\\\ndefending champion\\\n\\\ndefend作动词，可以表示“卫冕”。\\\n\\\nsemifinal\\\n表示“半决赛”。';
+    const result = splitVocabulary(notes);
+    expect(result.entries.map(e => e.term)).toEqual(['Grim Reaper', 'knock out', 'defending champion', 'semifinal']);
+    expect(result.entries[0].explanation).toContain('Grim Reaper\\');
+    expect(result.entries[1].explanation).not.toContain('defending champion');
+  });
+  it('recognizes a phrase heading whose explanation starts with a related verb form', () => {
+    const notes = 'Grim Reaper\n\n表示“死神”，英文解释为“an imaginary character”。\n\nquarterfinal\nquarter-final /test/ 表示“四分之一决赛”。\n\nknock out\n1）表示“使失去知觉”。\n2）表示“淘汰”。\n\ndefending champion\n\ndefend作动词，可以表示“卫冕”，英文解释为“defend a title”。\n📍同样在体育比赛中，还可以指“防守”。\n\nsemifinal\n表示“半决赛”，英文解释为“one of two games”。';
+    const result = splitVocabulary(notes);
+    expect(result.entries.map(e => e.term)).toEqual(['Grim Reaper', 'quarterfinal', 'knock out', 'defending champion', 'semifinal']);
+    expect(result.entries[2].explanation).not.toContain('defending champion');
+    expect(result.entries[3].explanation).toContain('defend作动词');
+    expect(result.entries[3].explanation).toContain('📍');
+  });
   it('splits sample explanations without losing definitions, examples or links', () => {
     const p = sampleArticle.paragraphs[0]; const parsed = splitVocabulary(p.notes);
     expect(parsed.entries.map(e => e.term)).toEqual(['ditch', 'beverage', 'chain']);

@@ -1,0 +1,6 @@
+[
+  {"name":"同一行中英混排与自由讲解","text":"They claimed the prize. 他们赢得了奖项。这里的 claim 是赢得的意思。","expectedParagraphs":1,"expectedTerms":["claim"]},
+  {"name":"文末集中解释与不规则词形","text":"She went through a difficult week.\n她度过了艰难的一周。\nThe team bounced back.\n球队重新振作了起来。\n补充：bounce back 可以理解成重新振作；go through 在这里是经历的意思。","expectedParagraphs":2,"expectedTerms":["go through","bounce back"]},
+  {"name":"纯英文不补译文","text":"Reading is a quiet habit.\nA short walk can help us relax.","expectedParagraphs":2,"expectedTerms":[]},
+  {"name":"口语解释没有音标或固定关键词","text":"The plan fell apart.\n计划失败了。\n这句话里的 fell apart 就是整个计划彻底失败了，不是在说东西碎掉。","expectedParagraphs":1,"expectedTerms":["fall apart"]}
+]

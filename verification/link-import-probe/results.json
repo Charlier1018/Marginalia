@@ -1,0 +1,117 @@
+[
+  {
+    "link": 1,
+    "url": "https://mp.weixin.qq.com/s/khli-i9T9Qfr4RuIJNQ8qQ",
+    "finalUrl": "https://mp.weixin.qq.com/mp/wappoc_appmsgcaptcha?poc_token=HIHs-2qjuCHbKLZADMm6biMKuTS9Q90hn1ClvR-e&target_url=https%3A%2F%2Fmp.weixin.qq.com%2Fs%2Fkhli-i9T9Qfr4RuIJNQ8qQ",
+    "status": 200,
+    "seconds": 0.806,
+    "htmlBytes": 18164,
+    "title": "",
+    "bodyCharacters": 146,
+    "candidates": [
+      {
+        "selector": "#js_content",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "#Content",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "article",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "main",
+        "characters": 0,
+        "paragraphs": 0
+      }
+    ],
+    "preview": "环境异常\n        当前环境异常，完成验证后即可继续访问。\n    \n    \n      \n        去验证\n      \n    \n    \n\n\n        \n        \n\n\n\n\n\n：\n，\n。\n \n\n\n视频\n小程序\n\n\n赞\n，轻点两下取消赞\n在看\n，轻点两下取消在看",
+    "markers": [
+      "环境异常",
+      "验证"
+    ]
+  },
+  {
+    "link": 2,
+    "url": "https://www.chinadaily.com.cn/a/202611/13/WS6af66345e4b03ebf8519c282.html",
+    "finalUrl": "https://www.chinadaily.com.cn/a/202611/13/WS6af66345e4b03ebf8519c282.html",
+    "status": 200,
+    "seconds": 0.839,
+    "htmlBytes": 62129,
+    "title": "Modernization rooted in Chinese cultural heritage - Chinadaily.com.cn",
+    "bodyCharacters": 14587,
+    "candidates": [
+      {
+        "selector": "#js_content",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "#Content",
+        "characters": 4140,
+        "paragraphs": 26
+      },
+      {
+        "selector": "article",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "main",
+        "characters": 0,
+        "paragraphs": 0
+      }
+    ],
+    "preview": "COMPO\n    WS6af66345e4b03ebf8519c282\n    https://www.chinadaily.com.cn/a/202611/13/WS6af66345e4b03ebf8519c282.html\n    \n      \n      \n      \n        \n          \n            \n              \n              \n              \n            \n            \n     ",
+    "markers": []
+  },
+  {
+    "link": 3,
+    "url": "https://mp.weixin.qq.com/s/MY4s5sLmq6LWtT-PaVxsww",
+    "finalUrl": "https://mp.weixin.qq.com/mp/wappoc_appmsgcaptcha?poc_token=HIHs-2qjnlvWcC4cDFNgZVCC-cBEjCkdwIc2t_pL&target_url=https%3A%2F%2Fmp.weixin.qq.com%2Fs%2FMY4s5sLmq6LWtT-PaVxsww",
+    "status": 200,
+    "seconds": 1.104,
+    "htmlBytes": 18165,
+    "title": "",
+    "bodyCharacters": 146,
+    "candidates": [
+      {
+        "selector": "#js_content",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "#Content",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "article",
+        "characters": 0,
+        "paragraphs": 0
+      },
+      {
+        "selector": "main",
+        "characters": 0,
+        "paragraphs": 0
+      }
+    ],
+    "preview": "环境异常\n        当前环境异常，完成验证后即可继续访问。\n    \n    \n      \n        去验证\n      \n    \n    \n\n\n        \n        \n\n\n\n\n\n：\n，\n。\n \n\n\n视频\n小程序\n\n\n赞\n，轻点两下取消赞\n在看\n，轻点两下取消在看",
+    "markers": [
+      "环境异常",
+      "验证"
+    ]
+  },
+  {
+    "link": 4,
+    "url": "https://www.bbc.com/news/articles/cm3eg3v9jkk8o",
+    "seconds": 10.077,
+    "error": "TypeError",
+    "message": "fetch failed"
+  }
+]

@@ -16,12 +16,14 @@ const normalize = (word: string) => word.toLowerCase().replace(/’/g, "'");
 
 export function splitVocabulary(notes: string): { entries: { term: string; explanation: string }[]; remainder: string } {
   const lines = notes.replace(/\r\n?/g, '\n').split('\n');
+  // Match pasted Markdown hard breaks as formatting, while retaining the original explanation text.
+  const matchLine = (line: string) => line.trim().replace(/\\$/, '').trim().replace(/^\*\*(.*?)\*\*$/, '$1');
   const headings: { line: number; term: string }[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim().replace(/^\*\*(.*?)\*\*$/, '$1');
+    const line = matchLine(lines[i]);
     let next = i + 1;
-    while (next < lines.length && !lines[next].trim()) next++;
-    const nextLine = lines[next]?.trim() || '';
+    while (next < lines.length && !matchLine(lines[next])) next++;
+    const nextLine = matchLine(lines[next] || '');
     const contextualDefinition = /\p{Script=Han}/u.test(nextLine) && /指|解释|表示/.test(nextLine) && normalize(nextLine).includes(normalize(line));
     if (bareTerm.test(line) && (definition.test(nextLine) || /^(?:\d+[）)]\s*)?(?:表示|作名词|作动词|英文解释)/.test(nextLine) || contextualDefinition)) {
       headings.push({ line: i, term: line }); i = next;
@@ -76,15 +78,31 @@ export function vocabularyAnchors(paragraph: Paragraph, term: string): TextAncho
   return anchors;
 }
 
+function exactExpressionAnchors(paragraph: Paragraph, expression: string): TextAnchor[] {
+  const text = textOf(paragraph.html);
+  const anchors: TextAnchor[] = [];
+  let cursor = 0;
+  while (expression && cursor < text.length) {
+    const start = text.indexOf(expression, cursor);
+    if (start < 0) break;
+    const end = start + expression.length;
+    if (!/[a-zA-Z]/.test(text[start - 1] || '') && !/[a-zA-Z]/.test(text[end] || '')) anchors.push(makeAnchor(paragraph, start, end));
+    cursor = end;
+  }
+  return anchors;
+}
+
 export function articleVocabulary(article: Article): { entries: Map<string, VocabularyEntry[]>; annotations: Annotation[] } {
   const entries = new Map<string, VocabularyEntry[]>(), annotations: Annotation[] = [];
   article.paragraphs.forEach(paragraph => {
-    const vocabulary = splitVocabulary(paragraph.notes).entries.map((entry, index) => ({ ...entry,
+    const sourceEntries = paragraph.structuredVocabulary ?? splitVocabulary(paragraph.notes).entries;
+    const vocabulary = sourceEntries.map((entry, index) => ({ ...entry,
+      term: paragraph.vocabularyEdits?.find(edit => edit.original === entry.explanation)?.term ?? entry.term,
       originalExplanation: entry.explanation,
       explanation: paragraph.vocabularyEdits?.find(edit => edit.original === entry.explanation)?.text ?? entry.explanation,
-      id: `reference-${article.id}-${paragraph.id}-${index}`, anchors: vocabularyAnchors(paragraph, entry.term) }));
+      id: `reference-${article.id}-${paragraph.id}-${index}`, anchors: 'expressionInText' in entry && typeof entry.expressionInText === 'string' ? exactExpressionAnchors(paragraph, entry.expressionInText) : vocabularyAnchors(paragraph, entry.term) }));
     entries.set(paragraph.id, vocabulary);
-    vocabulary.filter(entry => entry.anchors.length).forEach(entry => annotations.push({ id: entry.id, articleId: article.id, kind: 'note', anchors: entry.anchors, note: entry.explanation, createdAt: article.createdAt, updatedAt: article.createdAt }));
+    vocabulary.filter(entry => entry.anchors.length).forEach(entry => annotations.push({ id: entry.id, articleId: article.id, kind: 'note', term: entry.term, anchors: entry.anchors, note: entry.explanation, createdAt: article.createdAt, updatedAt: article.createdAt }));
   });
   return { entries, annotations };
 }
@@ -95,5 +113,5 @@ export function resolveKnowledgeSource(source: Occurrence, articles: Article[], 
   const article = articles.find(a => a.id === source.articleId);
   const entry = article && articleVocabulary(article).entries.get(saved.anchors[0].paragraphId)?.find(e => e.originalExplanation === source.reference!.original);
   // Keep the saved source readable even if reference content is reorganized later.
-  return entry?.anchors.length ? { ...saved, id: entry.id, note: entry.explanation, anchors: entry.anchors } : saved;
+  return entry?.anchors.length ? { ...saved, id: entry.id, term: entry.term, note: entry.explanation, anchors: entry.anchors } : saved;
 }

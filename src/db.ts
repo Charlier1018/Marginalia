@@ -1,8 +1,9 @@
+import { basketsKey, validateBaskets, type ThemeBasket } from './collection';
 import Dexie, { type Table } from 'dexie';
 import type { Annotation, Article, KnowledgeEntry, Occurrence } from './model';
 import { sampleArticle } from './sample';
 import { validateAnnotations, validateKnowledge } from './backup';
-import { removeSources } from './knowledge';
+import { removeSources, syncCollectedTerm } from './knowledge';
 import type { ActivityInterval } from './journey';
 
 class MarginaliaDB extends Dexie {
@@ -32,8 +33,9 @@ export async function loadArticles(): Promise<Article[]> {
   return db.articles.orderBy('createdAt').reverse().toArray();
 }
 
-export async function restoreArticles(articles: Article[], annotations: Annotation[] = [], knowledge: KnowledgeEntry[] = [], occurrences: Occurrence[] = []) {
+export async function restoreArticles(articles: Article[], annotations: Annotation[] = [], knowledge: KnowledgeEntry[] = [], occurrences: Occurrence[] = [], baskets: ThemeBasket[] = []) {
   const checked = validateAnnotations(annotations, articles);
+  const checkedBaskets = validateBaskets(baskets);
   const collections = validateKnowledge(knowledge, occurrences, checked, articles);
   await db.transaction('rw', [db.articles, db.meta, db.annotations, db.knowledge, db.occurrences], async () => {
     await db.occurrences.clear();
@@ -45,11 +47,12 @@ export async function restoreArticles(articles: Article[], annotations: Annotati
     await db.knowledge.bulkAdd(collections.knowledge);
     await db.occurrences.bulkAdd(collections.occurrences);
     await db.meta.put({ key: 'initialized', value: 'true' });
+    await db.meta.put({ key: basketsKey, value: JSON.stringify(checkedBaskets) });
   });
 }
 
 export async function saveAnnotations(articleId: string, annotations: Annotation[]) {
-  await db.transaction('rw', db.articles, db.annotations, db.knowledge, db.occurrences, async () => {
+  await db.transaction('rw', [db.articles, db.annotations, db.knowledge, db.occurrences, db.meta], async () => {
     const article = await db.articles.get(articleId);
     if (!article) throw new Error('文章已不存在，未保存标记。');
     const checked = validateAnnotations(annotations, [article]);
@@ -58,6 +61,10 @@ export async function saveAnnotations(articleId: string, annotations: Annotation
     await removeSources(previous.filter(r => !keptNotes.has(r.id)).map(r => r.id));
     await db.annotations.where('articleId').equals(articleId).delete();
     await db.annotations.bulkAdd(checked);
+    for (const record of checked.filter(r => r.kind === 'note' && r.term && r.term !== previous.find(p => p.id === r.id)?.term)) {
+      const sources = await db.occurrences.where('annotationId').equals(record.id).toArray();
+      for (const source of sources) await syncCollectedTerm(source, record.term!);
+    }
   });
 }
 
@@ -72,7 +79,8 @@ export async function deleteArticleData(articleId: string) {
 }
 
 export async function exportData() {
-  return db.transaction('r', db.articles, db.annotations, db.knowledge, db.occurrences, async () => ({
+  return db.transaction('r', [db.articles, db.annotations, db.knowledge, db.occurrences, db.meta], async () => ({
+    baskets: validateBaskets(JSON.parse((await db.meta.get(basketsKey))?.value || '[]')),
     version: 3, exportedAt: new Date().toISOString(),
     articles: await db.articles.toArray(), annotations: await db.annotations.toArray(),
     knowledge: await db.knowledge.toArray(), occurrences: await db.occurrences.toArray(),

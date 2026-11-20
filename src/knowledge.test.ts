@@ -26,11 +26,11 @@ describe('knowledge lifecycle', () => {
     await expect(collectAnnotation((await db.annotations.get(first.id))!, 'ditch', '重复')).rejects.toThrow('已经收藏');
     expect(await db.occurrences.count()).toBe(1);
   });
-  it('merges only on explicit confirmation and preserves meaning and all sources', async () => {
-    const { first, second } = await seed(); await collectAnnotation(first, 'Ditch', '原释义');
+  it('automatically merges exact expressions and preserves each source meaning', async () => {
+    const { first, second } = await seed(); await collectAnnotation(first, 'ditch', '原释义');
     const entry = (await db.knowledge.toArray())[0];
-    await expect(collectAnnotation(second, ' ditch ', '新释义')).rejects.toThrow('请选择');
-    await collectAnnotation(second, ' ditch ', '不覆盖', 'merge', entry.id);
+    await collectAnnotation(second, 'ditch', '新释义');
+    expect((await db.occurrences.toArray()).map(s => s.meaning)).toContain('新释义');
     expect(await db.knowledge.count()).toBe(1); expect(await db.occurrences.count()).toBe(2);
     expect((await db.knowledge.get(entry.id))?.meaning).toBe('原释义');
     await updatePersonalNote((await db.annotations.get(first.id))!, '随时修订');
@@ -38,9 +38,9 @@ describe('knowledge lifecycle', () => {
     await uncollectAnnotation(first.id); expect(await db.knowledge.count()).toBe(1); expect(await db.occurrences.count()).toBe(1);
     await uncollectAnnotation(second.id); expect(await db.knowledge.count()).toBe(0); expect(await db.annotations.count()).toBe(2);
   });
-  it('supports separate entries for matching expressions and rejects stale edits', async () => {
+  it('keeps different casing separate and rejects stale edits', async () => {
     const { first, second } = await seed(); await collectAnnotation(first, 'ditch', '第一种理解');
-    await collectAnnotation(second, 'ditch', '另一种理解', 'separate'); expect(await db.knowledge.count()).toBe(2);
+    await collectAnnotation(second, 'Ditch', '另一种理解'); expect(await db.knowledge.count()).toBe(2);
     await updatePersonalNote((await db.annotations.get(first.id))!, '更新');
     await expect(updatePersonalNote({ ...first, updatedAt: '2000-01-01T00:00:00Z' }, '过期修改')).rejects.toThrow('其他页面');
     expect((await db.annotations.get(first.id))?.note).toBe('更新');

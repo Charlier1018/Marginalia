@@ -1,0 +1,137 @@
+[
+  {
+    "name": "同一行中英混排与自由讲解",
+    "text": "They claimed the prize. 他们赢得了奖项。这里的 claim 是赢得的意思。",
+    "expectedParagraphs": 1,
+    "expectedTerms": [
+      "claim"
+    ],
+    "status": 200,
+    "seconds": 1.109,
+    "plan": {
+      "version": 3,
+      "title": "",
+      "source": "",
+      "url": "",
+      "paragraphs": [
+        {
+          "english": "They claimed the prize.",
+          "translation": "他们赢得了奖项。",
+          "notes": [],
+          "vocabulary": [
+            {
+              "term": "claim",
+              "expressionInText": "claimed",
+              "explanation": "这里的 claim 是赢得的意思。"
+            }
+          ]
+        }
+      ],
+      "unmatched": []
+    }
+  },
+  {
+    "name": "文末集中解释与不规则词形",
+    "text": "She went through a difficult week.\n她度过了艰难的一周。\nThe team bounced back.\n球队重新振作了起来。\n补充：bounce back 可以理解成重新振作；go through 在这里是经历的意思。",
+    "expectedParagraphs": 2,
+    "expectedTerms": [
+      "go through",
+      "bounce back"
+    ],
+    "status": 200,
+    "seconds": 0.844,
+    "plan": {
+      "version": 3,
+      "title": "",
+      "source": "",
+      "url": "",
+      "paragraphs": [
+        {
+          "english": "She went through a difficult week.",
+          "translation": "她度过了艰难的一周。",
+          "notes": [],
+          "vocabulary": [
+            {
+              "term": "go through",
+              "expressionInText": "went through",
+              "explanation": "补充：bounce back 可以理解成重新振作；go through 在这里是经历的意思。"
+            }
+          ]
+        },
+        {
+          "english": "The team bounced back.",
+          "translation": "球队重新振作了起来。",
+          "notes": [],
+          "vocabulary": [
+            {
+              "term": "bounce back",
+              "expressionInText": "bounced back",
+              "explanation": "补充：bounce back 可以理解成重新振作；go through 在这里是经历的意思。"
+            }
+          ]
+        }
+      ],
+      "unmatched": []
+    }
+  },
+  {
+    "name": "纯英文不补译文",
+    "text": "Reading is a quiet habit.\nA short walk can help us relax.",
+    "expectedParagraphs": 2,
+    "expectedTerms": [],
+    "status": 200,
+    "seconds": 1.297,
+    "plan": {
+      "version": 3,
+      "title": "",
+      "source": "",
+      "url": "",
+      "paragraphs": [
+        {
+          "english": "Reading is a quiet habit.",
+          "translation": "",
+          "notes": [],
+          "vocabulary": []
+        },
+        {
+          "english": "A short walk can help us relax.",
+          "translation": "",
+          "notes": [],
+          "vocabulary": []
+        }
+      ],
+      "unmatched": []
+    }
+  },
+  {
+    "name": "口语解释没有音标或固定关键词",
+    "text": "The plan fell apart.\n计划失败了。\n这句话里的 fell apart 就是整个计划彻底失败了，不是在说东西碎掉。",
+    "expectedParagraphs": 1,
+    "expectedTerms": [
+      "fall apart"
+    ],
+    "status": 200,
+    "seconds": 0.607,
+    "plan": {
+      "version": 3,
+      "title": "",
+      "source": "",
+      "url": "",
+      "paragraphs": [
+        {
+          "english": "The plan fell apart.",
+          "translation": "计划失败了。",
+          "notes": [],
+          "vocabulary": [
+            {
+              "term": "fall apart",
+              "expressionInText": "fell apart",
+              "explanation": "这句话里的 fell apart 就是整个计划彻底失败了，不是在说东西碎掉。"
+            }
+          ]
+        }
+      ],
+      "unmatched": []
+    }
+  }
+]

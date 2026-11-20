@@ -29,9 +29,10 @@ it('opens generated source annotations and saves personal notes without persisti
     expect(panel.querySelectorAll('.annotation-card')).toHaveLength(3);
     expect(panel.textContent).toContain('原文讲解 · 自动关联');
     expect(panel.querySelector('[aria-label="编辑此条批注"]')).toBeNull();
-    storage.reference.mockRejectedValueOnce(new Error('Storage full')).mockImplementationOnce(async (record, original) => ({ ...article, paragraphs: [{ ...article.paragraphs[0], vocabularyEdits: [{ original, text: record.note }] }] }));
+    storage.reference.mockRejectedValueOnce(new Error('Storage full')).mockImplementationOnce(async (record, original) => ({ ...article, paragraphs: [{ ...article.paragraphs[0], vocabularyEdits: [{ original, text: record.note, term: record.term }] }] }));
     await act(async () => panel.querySelector<HTMLButtonElement>('[aria-label="编辑原文讲解"]')!.click());
     expect(host.querySelector('h2')?.textContent).toBe('编辑原文讲解');
+    await act(async () => { const field = host.querySelector<HTMLInputElement>('input[aria-label="词条名称"]')!; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'discard'); field.dispatchEvent(new Event('input', { bubbles: true })); });
     await act(async () => { const field = host.querySelector('textarea')!; Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, '修订后的词汇讲解'); field.dispatchEvent(new Event('input', { bubbles: true })); });
     await act(async () => host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
     expect(host.querySelector('textarea')?.value).toBe('修订后的词汇讲解');
@@ -39,6 +40,8 @@ it('opens generated source annotations and saves personal notes without persisti
     await act(async () => host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
     expect(host.querySelector('.note-dialog')).toBeNull();
     expect(panel.querySelector('.personal-note')?.textContent).toBe('修订后的词汇讲解');
+    expect(panel.querySelector('.annotation-disclosure>summary')?.textContent).toContain('discard');
+    expect(host.querySelector('.reference-word')?.textContent).toBe('ditch');
     expect(host.querySelector('.article-body .vocabulary-explanation')).toBeNull();
     expect(panel.querySelectorAll('.personal-note')).toHaveLength(3);
     expect(storage.save).not.toHaveBeenCalled();

@@ -1,0 +1,54 @@
+export interface SemanticImportPlan {
+  version: 3;
+  title: string;
+  source: string;
+  url: string;
+  paragraphs: {
+    english: string;
+    translation: string;
+    notes: string[];
+    vocabulary: { term: string; expressionInText: string; explanation: string }[];
+  }[];
+  unmatched: { text: string; reason: string }[];
+}
+
+export function validateStructuredVocabulary(value: unknown): value is SemanticImportPlan['paragraphs'][number]['vocabulary'] {
+  return Array.isArray(value) && value.every(v => v && typeof v.term === 'string' && v.term.trim() && v.term.length <= 120 && typeof v.expressionInText === 'string' && v.expressionInText.trim() && typeof v.explanation === 'string' && v.explanation.trim());
+}
+
+export function validateSemanticPlan(value: unknown): SemanticImportPlan {
+  const p = value as SemanticImportPlan;
+  if (!p || p.version !== 3 || !['title', 'source', 'url'].every(key => typeof p[key as 'title'] === 'string') || !Array.isArray(p.paragraphs) || !p.paragraphs.length || p.paragraphs.some(s => !s || typeof s.english !== 'string' || !s.english.trim() || typeof s.translation !== 'string' || !Array.isArray(s.notes) || s.notes.some(n => typeof n !== 'string') || !validateStructuredVocabulary(s.vocabulary)) || !Array.isArray(p.unmatched) || p.unmatched.some(u => !u || typeof u.text !== 'string' || typeof u.reason !== 'string')) {
+    throw new Error('AI 返回的结构不完整，请重试；原始材料仍保留。');
+  }
+  return p;
+}
+
+// Resolve source quotes with whitespace tolerance, returning the user's exact characters.
+export function sourceQuote(raw: string, quote: string, start = 0): { text: string; start: number; end: number } | null {
+  const target = quote.replace(/\s/gu, '');
+  if (!target) return null;
+  let normalized = '';
+  const positions: number[] = [];
+  for (let i = start; i < raw.length; i++) {
+    if (/\s/u.test(raw[i])) continue;
+    normalized += raw[i];
+    positions.push(i);
+  }
+  const index = normalized.indexOf(target);
+  if (index < 0) return null;
+  const from = positions[index];
+  const end = positions[index + target.length - 1] + 1;
+  return { text: raw.slice(from, end), start: from, end };
+}
+
+export function expressionQuote(english: string, expression: string) {
+  let cursor = 0;
+  while (cursor < english.length) {
+    const found = sourceQuote(english, expression, cursor);
+    if (!found) return null;
+    if (!/[\p{L}\p{N}]/u.test(english[found.start - 1] || '') && !/[\p{L}\p{N}]/u.test(english[found.end] || '')) return found;
+    cursor = found.end;
+  }
+  return null;
+}

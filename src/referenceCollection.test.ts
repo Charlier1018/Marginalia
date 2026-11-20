@@ -46,7 +46,7 @@ it('merges automatic and personal sources without losing meaning or deleting unr
   const entry = (await db.knowledge.toArray())[0];
   const other = { ...sampleArticle, id: 'other' }; await db.articles.put(other);
   const own = newAnnotation(other.id, 'note', [makeAnchor(other.paragraphs[0], 0, 5)], '个人理解'); await saveAnnotations(other.id, [own]);
-  await collectAnnotation(own, 'Ditch', '', 'merge', entry.id);
+  await collectAnnotation(own, 'ditch', '', 'merge', entry.id);
   expect(await db.occurrences.count()).toBe(2);
   await deleteArticleData(sampleArticle.id); expect(await db.knowledge.count()).toBe(1); expect(await db.occurrences.count()).toBe(1);
   expect((await db.knowledge.get(entry.id))?.meaning).toBe('原释义');

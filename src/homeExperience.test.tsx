@@ -6,6 +6,7 @@ import App from './App';
 import Home from './Home';
 import { db, loadArticles } from './db';
 import { sampleArticle } from './sample';
+import { CLIP_STORAGE_KEY } from './clipImport';
 
 let root: Root, host: HTMLDivElement;
 beforeEach(async () => {
@@ -21,6 +22,21 @@ async function until(check: () => boolean) {
   for (let n = 0; n < 60; n++) { await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); }); if (check()) return; }
   expect(check()).toBe(true);
 }
+
+it('opens a received clip in the import dialog without making AI requests or saving the article', async () => {
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  const payload = { title: '剪藏测试文章', source: '测试来源', url: 'https://example.com/article', text: 'A visible source paragraph.\n这是已有译文。\n词汇讲解也保留。' };
+  sessionStorage.setItem(CLIP_STORAGE_KEY, JSON.stringify(payload));
+  await act(async () => root.render(<App />));
+  await until(() => !!host.querySelector('#import-material'));
+  const input = host.querySelector<HTMLTextAreaElement>('#import-material')!;
+  expect(input.value).toContain('标题：剪藏测试文章');
+  expect(input.value).toContain('词汇讲解也保留。');
+  expect(host.textContent).toContain('已接收浏览器剪藏');
+  expect(sessionStorage.getItem(CLIP_STORAGE_KEY)).toBeNull();
+  expect(await db.articles.filter(a => a.title === payload.title).count()).toBe(0);
+  expect(vi.mocked(fetch).mock.calls.some(call => String(call[0]).includes('/api/'))).toBe(false);
+});
 
 it('opens home, limits recent titles to three, retains backup controls and isolates the quote to the journey header', async () => {
   await loadArticles();

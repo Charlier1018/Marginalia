@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import type { Article, ImportDraft } from './model';
+import { validateStructuredVocabulary } from './semanticImport';
 
 export function cleanHTML(html: string): string {
   return DOMPurify.sanitize(html, {
@@ -165,7 +166,7 @@ function recoverParagraphs(article: Article, reference: string): Article {
 }
 
 export function associateReferences(article: Article, reference: string): Article {
-  const paragraphs = article.paragraphs.map(p => ({ ...p, translation: '', notes: '' }));
+  const paragraphs = article.paragraphs.map(p => { const { structuredVocabulary: _previousVocabulary, translationOrigin: _previousOrigin, ...rest } = p; return { ...rest, translation: '', notes: '' }; });
   const anchors = referenceAnchors(article, reference);
   const unmatched = [reference.slice(0, anchors[0]?.start ?? reference.length).trim()];
   anchors.forEach((anchor, i) => {
@@ -232,11 +233,16 @@ export function validateBackup(value: unknown): Article[] {
       if (!p || typeof p.id !== 'string' || !p.id || paragraphIds.has(p.id) || typeof p.html !== 'string' || !textOf(cleanHTML(p.html)).trim() ||
         typeof p.translation !== 'string' || typeof p.notes !== 'string') throw new Error('备份中存在无效的正文段落。');
       paragraphIds.add(p.id);
-      if (p.vocabularyEdits !== undefined && (!Array.isArray(p.vocabularyEdits) || p.vocabularyEdits.some(edit => !edit || typeof edit.original !== 'string' || !edit.original.trim() || typeof edit.text !== 'string' || !edit.text.trim()) || new Set(p.vocabularyEdits.map(edit => edit.original)).size !== p.vocabularyEdits.length)) throw new Error('备份中存在无效或重复的词条编辑内容。');
+      if (p.translationOrigin !== undefined && p.translationOrigin !== 'ai') throw new Error('备份中的译文来源无效。');
+      if (p.structuredVocabulary !== undefined && !validateStructuredVocabulary(p.structuredVocabulary)) throw new Error('备份中的结构化词汇格式不正确。');
+      if (p.vocabularyEdits !== undefined && (!Array.isArray(p.vocabularyEdits) || p.vocabularyEdits.some(edit => !edit || typeof edit.original !== 'string' || !edit.original.trim() || typeof edit.text !== 'string' || !edit.text.trim() || (edit.term !== undefined && (typeof edit.term !== 'string' || !edit.term.trim()))) || new Set(p.vocabularyEdits.map(edit => edit.original)).size !== p.vocabularyEdits.length)) throw new Error('备份中存在无效或重复的词条编辑内容。');
       return { id: p.id, html: cleanHTML(p.html), translation: p.translation, notes: p.notes,
-        ...(p.vocabularyEdits ? { vocabularyEdits: p.vocabularyEdits.map(edit => ({ original: edit.original, text: edit.text })) } : {}) };
+        ...(p.translationOrigin ? { translationOrigin: p.translationOrigin } : {}),
+        ...(p.structuredVocabulary ? { structuredVocabulary: p.structuredVocabulary.map(v => ({ term: v.term, expressionInText: v.expressionInText, explanation: v.explanation })) } : {}),
+        ...(p.vocabularyEdits ? { vocabularyEdits: p.vocabularyEdits.map(edit => ({ original: edit.original, text: edit.text, ...(edit.term !== undefined ? { term: edit.term } : {}) })) } : {}) };
     });
+    if (a.importData && (!['paste-rules', 'deepseek'].includes(a.importData.method) || typeof a.importData.rawText !== 'string' || a.importData.contentOrigin !== 'provided')) throw new Error('备份中的导入记录格式不正确。');
     return { id: a.id, title: a.title, source: a.source, url: a.url, createdAt: a.createdAt, referenceText: a.referenceText,
-      unmatchedReference: a.unmatchedReference, paragraphs, sample: a.sample === true };
+      unmatchedReference: a.unmatchedReference, paragraphs, sample: a.sample === true, ...(a.importData ? { importData: { method: a.importData.method, rawText: a.importData.rawText, contentOrigin: a.importData.contentOrigin } } : {}) };
   });
 }

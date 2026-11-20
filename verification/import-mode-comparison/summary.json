@@ -1,0 +1,230 @@
+[
+  {
+    "sample": "china-daily",
+    "mode": "A-current",
+    "status": 200,
+    "seconds": 5.011,
+    "usage": {
+      "prompt_tokens": 2353,
+      "completion_tokens": 1182,
+      "total_tokens": 3535,
+      "prompt_tokens_details": {
+        "cached_tokens": 2176
+      },
+      "prompt_cache_hit_tokens": 2176,
+      "prompt_cache_miss_tokens": 177
+    },
+    "finishReason": "stop",
+    "referenceTerms": 0,
+    "rawParagraphs": 25,
+    "matchedExpectedParagraphs": 23,
+    "expectedParagraphs": 23,
+    "extraParagraphs": [
+      "The author is a French political scientist and socialist intellectual.",
+      "The views don't necessarily reflect those of China Daily."
+    ],
+    "rawVocabulary": 0,
+    "acceptedVocabulary": 0,
+    "clickableVocabulary": 0,
+    "unmatchedCharacters": 231,
+    "stage": "checked"
+  },
+  {
+    "sample": "china-daily",
+    "mode": "B-structure-first",
+    "status": 200,
+    "seconds": 5.059,
+    "usage": {
+      "prompt_tokens": 2621,
+      "completion_tokens": 1167,
+      "total_tokens": 3788,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 1597
+    },
+    "finishReason": "stop",
+    "referenceTerms": 0,
+    "rawParagraphs": 23,
+    "matchedExpectedParagraphs": 23,
+    "expectedParagraphs": 23,
+    "extraParagraphs": [],
+    "rawVocabulary": 0,
+    "acceptedVocabulary": 0,
+    "clickableVocabulary": 0,
+    "unmatchedCharacters": 387,
+    "stage": "checked"
+  },
+  {
+    "sample": "china-daily",
+    "mode": "C-structure-thinking",
+    "status": 200,
+    "seconds": 14.814,
+    "usage": {
+      "prompt_tokens": 2646,
+      "completion_tokens": 3252,
+      "total_tokens": 5898,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2084
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2646
+    },
+    "finishReason": "stop",
+    "referenceTerms": 0,
+    "rawParagraphs": 23,
+    "matchedExpectedParagraphs": 23,
+    "expectedParagraphs": 23,
+    "extraParagraphs": [],
+    "rawVocabulary": 0,
+    "acceptedVocabulary": 0,
+    "clickableVocabulary": 0,
+    "unmatchedCharacters": 386,
+    "stage": "checked"
+  },
+  {
+    "sample": "worlds",
+    "mode": "A-current",
+    "status": 200,
+    "seconds": 20.254,
+    "usage": {
+      "prompt_tokens": 7026,
+      "completion_tokens": 5819,
+      "total_tokens": 12845,
+      "prompt_tokens_details": {
+        "cached_tokens": 6784
+      },
+      "prompt_cache_hit_tokens": 6784,
+      "prompt_cache_miss_tokens": 242
+    },
+    "finishReason": "stop",
+    "referenceTerms": 26,
+    "rawParagraphs": 9,
+    "matchedExpectedParagraphs": 8,
+    "expectedParagraphs": 8,
+    "extraParagraphs": [
+      "Bilibili Gaming defeat Gen.G to be crowned Worlds 2026 champions"
+    ],
+    "rawVocabulary": 26,
+    "acceptedVocabulary": 26,
+    "clickableVocabulary": 26,
+    "unmatchedCharacters": 0,
+    "stage": "checked"
+  },
+  {
+    "sample": "worlds",
+    "mode": "B-structure-first",
+    "status": 200,
+    "seconds": 19.835,
+    "usage": {
+      "prompt_tokens": 7294,
+      "completion_tokens": 5507,
+      "total_tokens": 12801,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 6014
+    },
+    "finishReason": "stop",
+    "referenceTerms": 26,
+    "stage": "invalid-json"
+  },
+  {
+    "sample": "worlds",
+    "mode": "C-structure-thinking",
+    "status": 200,
+    "seconds": 90.006,
+    "referenceTerms": 26,
+    "stage": "request-failed",
+    "error": "timeout"
+  },
+  {
+    "sample": "outage",
+    "mode": "A-current",
+    "status": 200,
+    "seconds": 19.122,
+    "usage": {
+      "prompt_tokens": 6726,
+      "completion_tokens": 5560,
+      "total_tokens": 12286,
+      "prompt_tokens_details": {
+        "cached_tokens": 6528
+      },
+      "prompt_cache_hit_tokens": 6528,
+      "prompt_cache_miss_tokens": 198
+    },
+    "finishReason": "stop",
+    "referenceTerms": 30,
+    "rawParagraphs": 10,
+    "matchedExpectedParagraphs": 10,
+    "expectedParagraphs": 10,
+    "extraParagraphs": [],
+    "rawVocabulary": 30,
+    "acceptedVocabulary": 30,
+    "clickableVocabulary": 30,
+    "unmatchedCharacters": 0,
+    "stage": "checked"
+  },
+  {
+    "sample": "outage",
+    "mode": "B-structure-first",
+    "status": 200,
+    "seconds": 19.159,
+    "usage": {
+      "prompt_tokens": 6994,
+      "completion_tokens": 5569,
+      "total_tokens": 12563,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 5714
+    },
+    "finishReason": "stop",
+    "referenceTerms": 30,
+    "rawParagraphs": 10,
+    "matchedExpectedParagraphs": 10,
+    "expectedParagraphs": 10,
+    "extraParagraphs": [],
+    "rawVocabulary": 31,
+    "acceptedVocabulary": 31,
+    "clickableVocabulary": 31,
+    "unmatchedCharacters": 32,
+    "stage": "checked"
+  },
+  {
+    "sample": "outage",
+    "mode": "C-structure-thinking",
+    "status": 200,
+    "seconds": 79.849,
+    "usage": {
+      "prompt_tokens": 7019,
+      "completion_tokens": 17205,
+      "total_tokens": 24224,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 11814
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 5739
+    },
+    "finishReason": "stop",
+    "referenceTerms": 30,
+    "rawParagraphs": 10,
+    "matchedExpectedParagraphs": 10,
+    "expectedParagraphs": 10,
+    "extraParagraphs": [],
+    "rawVocabulary": 32,
+    "acceptedVocabulary": 31,
+    "clickableVocabulary": 31,
+    "unmatchedCharacters": 182,
+    "stage": "checked"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "first": {
+    "httpStatus": 200,
+    "finishReason": "stop",
+    "issue": "invalid-json-missing-string-terminator-near-herd"
+  },
+  "second": {
+    "paragraphs": 10,
+    "aiVocabulary": 30,
+    "sourceVerifiedVocabulary": 30,
+    "clickableVocabulary": 30,
+    "unmatched": "",
+    "originalPreserved": true
+  }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "run": 1,
+    "seconds": 1.945,
+    "paragraphs": 8,
+    "translationParagraphs": 8,
+    "expectedNoteLines": 81,
+    "aiNoteLines": 81,
+    "vocabularyEntries": 27,
+    "clickableVocabularyEntries": 27,
+    "recoveredByLocalRules": 0
+  },
+  {
+    "run": 2,
+    "seconds": 1.342,
+    "paragraphs": 8,
+    "translationParagraphs": 8,
+    "expectedNoteLines": 81,
+    "aiNoteLines": 81,
+    "vocabularyEntries": 27,
+    "clickableVocabularyEntries": 27,
+    "recoveredByLocalRules": 0
+  },
+  {
+    "run": 3,
+    "seconds": 1.516,
+    "paragraphs": 8,
+    "translationParagraphs": 8,
+    "expectedNoteLines": 81,
+    "aiNoteLines": 81,
+    "vocabularyEntries": 27,
+    "clickableVocabularyEntries": 27,
+    "recoveredByLocalRules": 0
+  }
+]

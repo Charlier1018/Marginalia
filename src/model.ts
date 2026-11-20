@@ -2,8 +2,10 @@ export interface Paragraph {
   id: string;
   html: string;
   translation: string;
+  translationOrigin?: 'ai';
   notes: string;
-  vocabularyEdits?: { original: string; text: string }[];
+  structuredVocabulary?: { term: string; expressionInText: string; explanation: string }[];
+  vocabularyEdits?: { original: string; text: string; term?: string }[];
 }
 
 export interface Article {
@@ -16,6 +18,7 @@ export interface Article {
   referenceText: string;
   unmatchedReference: string;
   sample?: boolean;
+  importData?: { method: 'paste-rules' | 'deepseek'; rawText: string; contentOrigin: 'provided' };
 }
 
 export interface ImportDraft {
@@ -43,6 +46,7 @@ export interface Annotation {
   kind: MarkKind;
   anchors: TextAnchor[];
   note: string;
+  term?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,5 +66,6 @@ export interface Occurrence {
   annotationId: string;
   articleId: string;
   createdAt: string;
+  meaning?: string;
   reference?: { original: string; annotation: Annotation };
 }

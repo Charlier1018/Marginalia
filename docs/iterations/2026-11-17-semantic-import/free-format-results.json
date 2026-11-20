@@ -1,0 +1,56 @@
+[
+  {
+    "name": "同一行中英混排与自由讲解",
+    "seconds": 1.109,
+    "paragraphs": 1,
+    "terms": [
+      "claim"
+    ],
+    "expressions": [
+      "claimed"
+    ],
+    "sourceChecksPassed": true,
+    "unmatchedCharacters": 0,
+    "localVocabularyRecovery": false
+  },
+  {
+    "name": "文末集中解释与不规则词形",
+    "seconds": 0.844,
+    "paragraphs": 2,
+    "terms": [
+      "go through",
+      "bounce back"
+    ],
+    "expressions": [
+      "went through",
+      "bounced back"
+    ],
+    "sourceChecksPassed": true,
+    "unmatchedCharacters": 0,
+    "localVocabularyRecovery": false
+  },
+  {
+    "name": "纯英文不补译文",
+    "seconds": 1.297,
+    "paragraphs": 2,
+    "terms": [],
+    "expressions": [],
+    "sourceChecksPassed": true,
+    "unmatchedCharacters": 0,
+    "localVocabularyRecovery": false
+  },
+  {
+    "name": "口语解释没有音标或固定关键词",
+    "seconds": 0.607,
+    "paragraphs": 1,
+    "terms": [
+      "fall apart"
+    ],
+    "expressions": [
+      "fell apart"
+    ],
+    "sourceChecksPassed": true,
+    "unmatchedCharacters": 0,
+    "localVocabularyRecovery": false
+  }
+]

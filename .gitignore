@@ -4,3 +4,7 @@ dist/
 .sites-runtime/
 .openai/
 .pnpm-store/
+.env
+.env.*
+!.env.example
+.vite-local.*.log

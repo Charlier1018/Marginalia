@@ -63,7 +63,7 @@ it('expands only the selected word and lets the reader collapse it again', async
   await act(async () => first.querySelector('summary')!.click()); expect(first.open).toBe(false);
   await act(async () => words[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
   expect(panel.querySelectorAll('.annotation-disclosure[open]')).toHaveLength(1);
-  expect(panel.querySelector('.annotation-disclosure[open]>summary')?.textContent).toContain('beverages');
+  expect(panel.querySelector('.annotation-disclosure[open]>summary')?.textContent).toContain('beverage');
 });
 
 it('preserves unmatched terms and unstructured notes in the sidebar and can edit unmatched terms', async () => {
