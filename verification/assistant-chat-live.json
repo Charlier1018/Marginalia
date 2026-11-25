@@ -1,0 +1,13 @@
+{
+  "source": "Two real DeepSeek requests through local API; self-authored sample.",
+  "first": {
+    "answer": "swept 在这里是“横扫”的意思，指在半决赛中以压倒性优势（通常是一场未失）击败 T1，从而晋级总决赛。依据第1段。",
+    "deltaEvents": 37,
+    "seconds": 1.536
+  },
+  "second": {
+    "answer": "一个近义表达是 swept aside T1，同样表示轻松、彻底地击败对手。依据第1段。",
+    "deltaEvents": 24,
+    "seconds": 1.145
+  }
+}

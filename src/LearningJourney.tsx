@@ -62,7 +62,7 @@ export default function LearningJourney({ config, intervals, error, tracking, qu
       </div>
 
     </section>
-    <section className="lj-trend" aria-label="学习趋势"><div className="lj-section-head"><div><h2>学习趋势</h2><p>{period === 'week' ? '每周' : '每月'}视图 · 按日查看有效学习时长</p></div><span className="lj-unit">分钟 / 日</span></div>
+    <section className="lj-trend" aria-label="学习趋势"><div className="lj-section-head"><div><h2>学习趋势</h2></div><span className="lj-unit">分钟 / 日</span></div>
       <div className="lj-chart"><div className="lj-axis"><span>{Math.ceil(max)}</span><span>{Math.ceil(max / 2)}</span><span>0</span></div><div className="lj-bars">{dates.map((date, index) => <div className="lj-bar-column" key={date}><button className={`lj-bar-track ${date < firstDay ? 'is-unknown' : ''} ${date > today ? 'is-future' : ''} ${date === today ? 'is-today' : ''} ${trendDay === date ? 'is-chosen' : ''}`} disabled={date > today} aria-label={label(date)} aria-pressed={trendDay === date} onFocus={() => setTrendDay(date)} onClick={() => setTrendDay(date)}><span style={{ height: `${Math.min(100, (totals[date] ?? 0) / 60000 / max * 100)}%` }} />{date < firstDay && <i>—</i>}</button><span className="lj-date-label">{period === 'week' ? ['一', '二', '三', '四', '五', '六', '日'][index] : Number(date.slice(8))}</span></div>)}</div></div>
 
     </section>

@@ -1,11 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { loadEnv, type Plugin } from 'vite';
 import { MAX_IMPORT_LENGTH, materialLines } from '../src/aiImportPlan';
 
 import { articleImportPrompt } from './articleImportPrompt';
 import { validateSemanticPlan } from '../src/semanticImport';
 import { translateMissing, translationInput, type TranslationInput } from './translate';
 import { selectionInput, translateSelection, type SelectionInput } from './selectionTranslation';
+import { readJsonBody } from './requestBody';
+import { isAllowedOrigin } from './requestOrigin';
 
 export async function organizeWithDeepSeek(text: string, key: string, request: typeof fetch = fetch, signal?: AbortSignal) {
   const response = await request('https://api.deepseek.com/chat/completions', {
@@ -27,7 +28,7 @@ export async function organizeWithDeepSeek(text: string, key: string, request: t
   return validateSemanticPlan(plan);
 }
 
-export function importMiddleware(getKey: () => string) {
+export function importMiddleware(getKey: () => string, getOrigins = () => process.env.APP_ALLOWED_ORIGINS || '') {
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const translating = req.url?.split('?')[0] === '/api/translate-article';
     const selecting = req.url?.split('?')[0] === '/api/translate-selection';
@@ -36,27 +37,21 @@ export function importMiddleware(getKey: () => string) {
     res.setHeader('Cache-Control', 'no-store');
     const reply = (status: number, error: string) => { res.statusCode = status; res.end(JSON.stringify({ error })); };
     if (req.method !== 'POST') { reply(405, '仅支持 POST 请求。'); return; }
-    if (!req.headers['content-type']?.startsWith('application/json') || (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)) { reply(403, '仅允许本地网页提交整理请求。'); return; }
+    if (!req.headers['content-type']?.startsWith('application/json') || !isAllowedOrigin(req.headers.origin, getOrigins())) { reply(403, '请求来源未获允许，请从已配置的网站提交请求。'); return; }
     let text: string;
     let translation: TranslationInput | undefined;
     let selection: SelectionInput | undefined;
     try {
-      let body = '';
-      req.setEncoding('utf8');
-      for await (const chunk of req) {
-        body += chunk.toString();
-        if (body.length > MAX_IMPORT_LENGTH * 6 + 1000) { reply(413, '材料过长，请分篇导入。'); return; }
-      }
-      const data = JSON.parse(body);
+      const data = await readJsonBody(req, MAX_IMPORT_LENGTH * 6 + 1000);
       if (selecting) { selection = selectionInput(data); text = ''; }
       else if (translating) { translation = translationInput(data); text = ''; }
       else {
       if (typeof data.text !== 'string' || !data.text.trim() || data.text.length > MAX_IMPORT_LENGTH) { reply(400, '请提供 1–60,000 个字符的文章材料。'); return; }
       text = data.text;
       }
-    } catch { reply(400, '请求格式不正确。'); return; }
+    } catch (error) { reply(error instanceof RangeError ? 413 : 400, error instanceof RangeError ? '材料过长，请分篇导入。' : '请求格式不正确。'); return; }
     const key = getKey().trim();
-    if (!key) { reply(503, '尚未配置 DeepSeek 密钥，请在项目 .env.local 中填写 DEEPSEEK_API_KEY 后重启服务。'); return; }
+    if (!key) { reply(503, '尚未配置 DeepSeek 密钥：本地请在 .env.local 中填写 DEEPSEEK_API_KEY 并重启服务；线上请在部署平台配置服务端环境变量并重新部署。'); return; }
     const controller = new AbortController();
     const disconnected = () => { if (!res.writableEnded) controller.abort(); };
     res.on('close', disconnected);
@@ -66,16 +61,5 @@ export function importMiddleware(getKey: () => string) {
       if (!res.destroyed) reply(502, message);
     }
     finally { res.off('close', disconnected); }
-  };
-}
-
-// Local Vite server only. A static dist deployment needs a separately hosted API.
-export function deepseekImportPlugin(): Plugin {
-  let key = '';
-  return {
-    name: 'deepseek-article-import',
-    configResolved(config) { key = process.env.DEEPSEEK_API_KEY || loadEnv(config.mode, config.envDir, 'DEEPSEEK_').DEEPSEEK_API_KEY || ''; },
-    configureServer(server) { server.middlewares.use(importMiddleware(() => key)); },
-    configurePreviewServer(server) { server.middlewares.use(importMiddleware(() => key)); },
   };
 }

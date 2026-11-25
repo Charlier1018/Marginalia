@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { SaveState } from './SaveStatus';
-import { Bold, Check, ChevronRight, Copy, Highlighter, Languages, MessageSquare, Pencil, Trash2, Underline, X } from 'lucide-react';
+import { Bold, Check, ChevronRight, Copy, Highlighter, Languages, Leaf, MessageSquare, Pencil, Trash2, Underline, X } from 'lucide-react';
 import SelectionTranslation from './SelectionTranslation';
+import ReadingAssistant from './ReadingAssistant';
 import type { Annotation, Article, MarkKind, TextAnchor } from './model';
 import { db, saveAnnotations } from './db';
 import { decorateParagraph, newAnnotation, selectionAnchors, styleCovered, toggleStyle, validAnchor } from './annotations';
@@ -49,6 +50,9 @@ export default function AnnotatedReader({ article, drawer, setDrawer, panelHost,
   const [status, setStatus] = useState('');
   const [selected, setSelected] = useState<{ anchors: TextAnchor[]; left: number; top: number } | null>(null);
   const [translating, setTranslating] = useState<typeof selected>(null);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantQuote, setAssistantQuote] = useState<TextAnchor[]>([]);
+  useEffect(() => { setAssistantOpen(false); setAssistantQuote([]); }, [article.id]);
   useEffect(() => { setTranslating(null); }, [article.id]);
   const panel = useRef<HTMLElement>(null);
   const pending = useRef<Annotation[] | null>(null);
@@ -192,8 +196,10 @@ export default function AnnotatedReader({ article, drawer, setDrawer, panelHost,
         catch { setError('复制失败，可以使用 Ctrl+C 复制当前选区。'); }
       }}><Copy size={17} /></button>
       <button className="icon-button" aria-label="AI 翻译选中文本" title="AI 翻译" disabled={busy || failed} onClick={() => { setTranslating(selected); setSelected(null); }}><Languages size={17} /></button>
+      <button className="icon-button" aria-label="引用选区问阅读助手" title="问问助手" onClick={() => { setAssistantQuote(selected.anchors); setAssistantOpen(true); setSelected(null); setTranslating(null); }}><Leaf size={17} /></button>
       <button className="icon-button" aria-label="关闭文字工具" title="关闭" onClick={() => setSelected(null)}><X size={15} /></button>
     </div>}
+    <ReadingAssistant key={article.id} article={article} open={assistantOpen} quote={assistantQuote} onOpen={() => { setAssistantOpen(true); setSelected(null); setTranslating(null); }} onClose={() => setAssistantOpen(false)} onClearQuote={() => setAssistantQuote([])} />
     {translating && <SelectionTranslation key={`${article.id}:${JSON.stringify(translating.anchors)}`} article={article} selection={translating} onClose={() => setTranslating(null)} onNote={text => {
       setEditing(newAnnotation(article.id, 'note', translating.anchors, `AI 译文：\n${text}`)); setTranslating(null);
     }} />}

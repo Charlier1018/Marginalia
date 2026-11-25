@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { liveQuery } from 'dexie';
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, BookOpen, Bookmark, Clock3, Check, ChevronDown, ChevronRight, FileText, House, Library, Minus, Plus, Search, Settings2, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bookmark, Clock3, Check, ChevronRight, FileText, House, Library, Minus, Plus, Search, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
 import { db, deleteArticleData, exportData, loadArticles, restoreArticles } from './db';
 import { wordCount } from './importer';
 import type { Article } from './model';
@@ -18,6 +18,8 @@ import { readFontSize, useReadingPosition } from './readingPosition';
 import SaveStatus, { type SaveState } from './SaveStatus';
 import { updateWelcome } from './welcome';
 import { consumeClip } from './clipImport';
+import AutoBackupPanel from './AutoBackupPanel';
+import AILogin from './AILogin';
 
 function Reference({ label, children, detailId }: { label: string; children: string; detailId?: string }) {
   return <details className="reference" data-reading-detail={detailId}><summary><ChevronRight size={14} />{label}</summary><div className="reference-content">{children}</div></details>;
@@ -138,12 +140,12 @@ export default function App() {
       <button className={`nav-item ${page === 'knowledge' ? 'selected' : ''}`} onClick={openKnowledge}><Bookmark size={18} />知识库</button>
       <button className={`nav-item ${page === 'journey' ? 'selected' : ''}`} onClick={openJourney}><Clock3 size={18} />学习历程</button></div>
       <div className="sidebar-section"><div className="nav-label">最近导入</div><div className="recent-articles" tabIndex={0} role="region" aria-label="最近导入文章">{articles.slice(0, 3).map(a => <button key={a.id} className={`recent-article ${activeId === a.id ? 'active' : ''}`} onClick={() => setActiveId(a.id)}><span className="recent-dot" /><span>{a.title}</span></button>)}</div></div>
-      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(!backup)} aria-expanded={backup}><ShieldCheck size={16} /><span>本地存储与备份</span><ChevronDown size={13} /></button><span className="version">Marginalia</span></div>
+      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(true)} aria-haspopup="dialog"><ShieldCheck size={16} /><span>本地存储与备份</span></button><AILogin /></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div>{page !== 'journey' && <span className="topbar-motto">A little reading, a lasting thought.</span>}<div className="topbar-appearance"><ThemeSwitcher /><div className="local-status"><span />仅保存在此浏览器</div></div></header>
+      <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div>{page !== 'journey' && <span className="topbar-motto">A little reading, a lasting thought.</span>}<div className="topbar-appearance"><ThemeSwitcher /></div></header>
       {error && <div className="error-banner" role="alert">{error}<button className="icon-button" aria-label="关闭错误提示" onClick={() => setError('')}><X size={16} /></button></div>}
-      {backup && <div className="backup-panel"><div><strong>为阅读积累留一份备份</strong><p>清理网站数据会删除本地内容。导出 JSON 可备份文章、批注、知识库及来源，恢复会替换现有数据。</p></div><button className="secondary-button" onClick={exportBackup}><ArrowDownToLine size={16} />导出备份</button><button className="secondary-button" onClick={() => file.current?.click()}><Upload size={16} />恢复备份</button><button className="icon-button" onClick={() => setBackup(false)} aria-label="关闭备份面板"><X size={17} /></button></div>}
+            <AutoBackupPanel visible={backup} ready={!loading && !error} onOpen={() => setBackup(true)} onClose={() => setBackup(false)} onExport={() => void exportBackup()} onRestore={() => file.current?.click()} />
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={e => { const selected = e.target.files?.[0]; if (selected) void importBackup(selected); e.target.value = ''; }} />
       <div className={`reading-workspace ${drawerOpen && active && page === 'reader' ? 'panel-open' : ''}`}><main ref={main} className="main-scroll">
         {loading ? <div className="empty-state">正在打开你的阅读空间…</div> : page === 'home' ? <Home articles={articles} knowledgeCount={knowledgeCount} lastReadId={lastReadId} journey={journey} onRead={setActiveId} onImport={() => setImporting(true)} onLibrary={() => setActiveId(null)} onKnowledge={openKnowledge} onJourney={openJourney} /> : page === 'journey' ? <LearningJourney {...journey} quote={quote} /> : page === 'knowledge' || (page === 'organize' && active) ? <KnowledgeWorkspace key={page + (active?.id || '')} article={page === 'organize' ? active : undefined} onRead={openSource} onLibrary={() => setActiveId(null)} /> : active ? <div className="reader-layout">
@@ -154,7 +156,7 @@ export default function App() {
             <div className="article-meta"><span><BookOpen size={14} />{wordCount(active)} 词</span><span className="meta-dot">·</span><span>{active.paragraphs.length} 个段落</span><span className="meta-dot">·</span><span>{new Date(active.createdAt).toLocaleDateString('zh-CN')} 导入</span></div>
             <div className="reading-note"><span className="note-line" />先读英文，让理解发生。译文与讲解，留在需要的时候。</div>
             <AnnotatedReader key={active.id} article={active} drawer={drawerOpen} setDrawer={setDrawerOpen} panelHost={panelHost} onSaveStateChange={setSaveState} annotationId={annotationId} onArticleChange={updated => setArticles(items => items.map(item => item.id === updated.id ? updated : item))} />
-            <div className="article-appendix"><span className="eyebrow">READING REFERENCES</span><p><button className="text-button" onClick={() => setReferenceArticle(active)}>重新整理参考内容</button></p>{active.unmatchedReference && <Reference detailId="appendix" label={active.sample ? '词汇盘点与文末补充' : '未归段参考与文末补充'}>{active.unmatchedReference}</Reference>}</div>
+            <div className="article-appendix"><span className="eyebrow">READING REFERENCES</span><button className="text-button" onClick={() => setReferenceArticle(active)}>重新整理参考内容</button></div>
             {active.referenceText && <details className="original-reference" data-reading-detail="original-reference"><summary>查看导入时的参考全文</summary><div className="reference-content">{active.referenceText}</div></details>}
             <div className="organize-entry"><button className="primary-button" onClick={() => openOrganize(active.id)}>整理本篇 · 挑选值得留下的批注</button></div><footer className="article-end"><span /> <span className="end-symbol">✳</span> <span /><p>读到这里，也是一次积累。</p><button className="text-button" onClick={() => main.current?.scrollTo({ top: 0, behavior: 'smooth' })}>回到文章开头 ↑</button></footer>
           </article>

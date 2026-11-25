@@ -1,8 +1,9 @@
+import { aiFetch } from './auth';
 import type { Article } from './model';
 import { textOf } from './importer';
 
 export async function requestTranslations(article: Article, signal: AbortSignal): Promise<{ id: string; text: string }[]> {
-  const response = await fetch('/api/translate-article', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
+  const response = await aiFetch('/api/translate-article', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
     body: JSON.stringify({ title: article.title, paragraphs: article.paragraphs.map(p => ({ id: p.id, english: textOf(p.html), translation: p.translation })) }),
   });
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('翻译服务尚未启动，请重启本地服务。');

@@ -35,7 +35,7 @@ it('serves actionable missing-key errors locally and rejects cross-origin or mal
   if (!address || typeof address === 'string') throw new Error('missing server address');
   const url = `http://127.0.0.1:${address.port}/api/import-article`;
   try {
-    const post = (body: string, origin?: string) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, body });
+    const post = (body: string, origin = 'http://127.0.0.1:5173') => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body });
     const missing = await post(JSON.stringify({ text: 'English.' }));
     expect(missing.status).toBe(503);
     expect((await missing.json()).error).toContain('.env.local');

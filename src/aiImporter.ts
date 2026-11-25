@@ -1,3 +1,4 @@
+import { aiFetch } from './auth';
 import { escapeHTML, prepareArticle } from './importer';
 import { materialLines, validateImportPlan, MAX_IMPORT_LENGTH } from './aiImportPlan';
 import type { Article } from './model';
@@ -50,7 +51,7 @@ export function articleFromAIPlan(rawText: string, value: unknown): Article {
 export async function prepareAIArticle(rawText: string, signal: AbortSignal): Promise<Article> {
   if (!rawText.trim()) throw new Error('请先粘贴文章内容。');
   if (rawText.length > MAX_IMPORT_LENGTH) throw new Error('单次 AI 整理最多支持 60,000 个字符，请分篇导入。');
-  const response = await fetch('/api/import-article', {
+  const response = await aiFetch('/api/import-article', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: rawText }), signal,
   });
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('AI 服务尚未启动，请重启本地网页服务，或使用基础规则整理。');
