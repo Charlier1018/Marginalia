@@ -1,5 +1,7 @@
 # Marginalia · 阅读原型
 
+Cloudflare Workers 部署及独立域名设置见 [Cloudflare 部署说明](docs/cloudflare-deployment.md)。
+
 Vercel 服务端接口迁移和 HTTPS 来源白名单配置见 [线上 AI 接口说明](docs/vercel-api-migration.md)。仅本人邮件链接登录配置见 [Supabase 登录说明](docs/supabase-login.md)。启用每分钟 5 次、每天 50 次限制前，需按 [AI 额度设置](docs/ai-quota.md) 在 Supabase 执行一次数据库脚本。
 
 当前阶段：手动导入、文章库、连续英文阅读、逐段展开参考内容、加粗/下划线/高亮、自由批注、本地保存及完整 JSON 备份。

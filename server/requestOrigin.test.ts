@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { isAllowedOrigin } from './requestOrigin';
 
-it.each(['http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:4173', 'http://localhost:4173'])('keeps the local dev/preview origin %s', origin => {
+it.each(['http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:4173', 'http://localhost:4173', 'http://127.0.0.1:8787', 'http://localhost:8787'])('keeps the local dev/preview origin %s', origin => {
   expect(isAllowedOrigin(origin, '')).toBe(true);
 });
 
