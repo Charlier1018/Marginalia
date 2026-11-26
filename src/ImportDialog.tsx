@@ -87,6 +87,7 @@ export default function ImportDialog({ onClose, onSave, article, initialMaterial
       }} /></>}
       <label>中英参照与词汇讲解（可选）<textarea rows={6} value={draft.reference} onChange={e => setDraft({ ...draft, reference: e.target.value })} placeholder="粘贴含英文原段落、中文翻译及词汇注释的版本。系统会尝试按英文段落关联，你可以在下一步调整。" /></label>
       </>}
+      {organizing && <p className="muted" role="status">正在等待 AI 整理，长文章可能需要约 1 分钟。请保持窗口打开；可取消整理，原始材料会保留。</p>}
     </div> : <div className="import-preview">
       <div className="import-actions"><button className="text-button" disabled={saving || (!translating && !preview.paragraphs.some(p => !p.translation.trim()))} onClick={translating ? () => request.current?.abort() : translate}>{translating ? '取消翻译' : '补充 AI 翻译'}</button><span className="muted" role="status">{translating ? '正在结合全文翻译缺失段落…' : preview.paragraphs.some(p => !p.translation.trim()) ? '只补充缺失译文；将向 DeepSeek 发送文章内容并产生 API 费用。' : '各段已有译文，无需补充。'}</span></div>
       <fieldset disabled={translating} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>

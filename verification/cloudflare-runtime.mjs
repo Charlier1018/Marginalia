@@ -33,9 +33,13 @@ try {
     const upstream = completion ? JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(completion) } }] })
       : 'data: {"choices":[{"delta":{"content":"你好。"},"finish_reason":null}]}\n\ndata: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
     nextCompletion = upstream;
-    const response = await mf.dispatchFetch(`https://reading.example/api/${route}`, { method: 'POST', headers: { Origin: 'https://reading.example', Authorization: 'Bearer test-token', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const response = await mf.dispatchFetch(`https://reading.example/api/${route}`, { method: 'POST', headers: { Origin: 'https://reading.example', Authorization: 'Bearer test-token', 'Content-Type': 'application/json', Accept: route === 'import-article' ? 'application/x-ndjson' : 'application/json' }, body: JSON.stringify(body) });
     assert.equal(response.status, 200);
-    if (expected) assert.deepEqual(await response.json(), expected);
+    if (route === 'import-article') {
+      const events = (await response.text()).trim().split('\n').map(JSON.parse);
+      assert.equal(events[0].status, 'processing');
+      assert.deepEqual(events.at(-1), expected);
+    } else if (expected) assert.deepEqual(await response.json(), expected);
     else {
       assert.match(response.headers.get('content-type'), /ndjson/);
       assert.deepEqual((await response.text()).trim().split('\n').map(JSON.parse), [{ delta: '你好。' }, { done: true }]);

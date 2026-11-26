@@ -12,7 +12,7 @@
   if (!root) {
     const pageText = visibleText(document.body);
     if (/环境异常|完成验证|verify you are human|checking your browser|access denied/i.test(pageText)) throw new Error('当前仍是验证或访问提示页，请在原网站正常打开文章后再剪藏。');
-    throw new Error('未找到明确的文章区域。初版暂不支持这个页面；可先使用整篇粘贴。');
+    throw new Error('未找到明确的文章区域，请复制正文后使用整篇粘贴导入。');
   }
   // Keep the complete teaching container, including definitions, examples and Chinese notes.
   // Copy visible text blocks rather than stripping down to English <p> elements.

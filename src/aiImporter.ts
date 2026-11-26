@@ -1,4 +1,5 @@
 import { aiFetch } from './auth';
+import { streamLines } from './chatStream';
 import { escapeHTML, prepareArticle } from './importer';
 import { materialLines, validateImportPlan, MAX_IMPORT_LENGTH } from './aiImportPlan';
 import type { Article } from './model';
@@ -51,11 +52,28 @@ export function articleFromAIPlan(rawText: string, value: unknown): Article {
 export async function prepareAIArticle(rawText: string, signal: AbortSignal): Promise<Article> {
   if (!rawText.trim()) throw new Error('请先粘贴文章内容。');
   if (rawText.length > MAX_IMPORT_LENGTH) throw new Error('单次 AI 整理最多支持 60,000 个字符，请分篇导入。');
-  const response = await aiFetch('/api/import-article', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: rawText }), signal,
-  });
-  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('AI 服务尚未启动，请重启本地网页服务，或使用基础规则整理。');
-  const data = await response.json();
-  if (!response.ok) throw new Error(typeof data?.error === 'string' ? data.error : 'AI 整理失败，请重试。');
-  return articleFromAIPlan(rawText, data?.plan);
+  try {
+    const response = await aiFetch('/api/import-article', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify({ text: rawText }), signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+    });
+    if (response.headers.get('content-type')?.includes('application/x-ndjson') && response.ok && response.body) {
+      for await (const line of streamLines(response.body)) {
+        if (!line.trim()) continue;
+        let event;
+        try { event = JSON.parse(line); } catch { throw new Error('AI 整理连接返回的数据不完整。原始材料仍保留，请重试或使用基础整理。'); }
+        if (typeof event.error === 'string') throw new Error(event.error);
+        if (event.plan) return articleFromAIPlan(rawText, event.plan);
+      }
+      throw new Error('AI 整理连接中断，尚未收到完整结果。原始材料仍保留，请重试或使用基础整理。');
+    }
+    if (!response.headers.get('content-type')?.includes('application/json')) throw new Error(`AI 服务返回异常（HTTP ${response.status}）。原始材料仍保留，请稍后重试或使用基础整理。`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data?.error === 'string' ? data.error : 'AI 整理失败，请重试。');
+    return articleFromAIPlan(rawText, data?.plan);
+  } catch (error) {
+    if (signal.aborted) throw error;
+    if (error instanceof Error && error.name === 'TimeoutError') throw new Error('AI 整理等待超时。原始材料仍保留，请缩短材料后重试，或使用基础整理。');
+    if (error instanceof TypeError && /fetch|network|load|terminated/i.test(error.message)) throw new Error('与 AI 整理服务的连接失败或中断。原始材料仍保留，请检查网络后重试，或使用基础整理。');
+    throw error;
+  }
 }

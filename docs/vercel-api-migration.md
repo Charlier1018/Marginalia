@@ -44,6 +44,8 @@ APP_ALLOWED_ORIGINS=https://your-project.vercel.app
 
 ## 上线前剩余工作
 
+正式公开上线前需提醒用户安排并检查[首次使用新手指引](onboarding-requirements.md)。当前仅记录需求，暂不实现。
+
 限流和每日额度已接入，需按 [AI 额度设置](ai-quota.md) 初始化数据库。之后还需修改剪藏扩展正式地址，并完成线上登录和 AI 功能验收。身份配置缺失或额度检查不可用时，AI 接口拒绝请求。
 未执行 GitHub 上传、Vercel 发布或线上实测。正式验收必须在上述准备完成后，停止本地 Vite，再对线上四类功能逐项验证。
 

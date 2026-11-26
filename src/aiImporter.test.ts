@@ -7,6 +7,30 @@ import { aiVocabularyFixture } from './aiVocabularyFixture';
 const raw = '标题：Test\n来源：自编\n原文：First sentence.\n译文：已有译文。\n讲解：已有讲解。\nAnother sentence.\n未归段的评论\nhttps://example.com';
 const plan = { title: 0, source: 1, url: 7, paragraphs: [{ english: [2], translation: [3], notes: [4] }, { english: [5], translation: [], notes: [] }] };
 afterEach(() => vi.unstubAllGlobals());
+
+it('accepts streamed status lines and the complete plan without changing the source', async () => {
+  const body = JSON.stringify({ status: 'processing' }) + '\n' + JSON.stringify({ plan }) + '\n';
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { headers: { 'Content-Type': 'application/x-ndjson' } })));
+  const article = await prepareAIArticle(raw, new AbortController().signal);
+  expect(article.referenceText).toBe(raw);
+  expect(article.paragraphs).toHaveLength(2);
+});
+
+it.each([
+  ['{"status":"processing"}\n', '连接中断'],
+  ['{"status":"processing"}\n{"error":"DeepSeek 余额不足"}\n', '余额不足'],
+  ['{"status":"processing"}\nnot json\n', '数据不完整'],
+])('reports interrupted or failed streams: %s', async (body, message) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { headers: { 'Content-Type': 'application/x-ndjson' } })));
+  await expect(prepareAIArticle(raw, new AbortController().signal)).rejects.toThrow(message);
+});
+
+it('explains network failure without automatically issuing another paid request', async () => {
+  const request = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+  vi.stubGlobal('fetch', request);
+  await expect(prepareAIArticle(raw, new AbortController().signal)).rejects.toThrow('原始材料仍保留');
+  expect(request).toHaveBeenCalledTimes(1);
+});
 describe('AI line classification', () => {
   it('recovers clearly formatted vocabulary when AI leaves an entire notes block unassigned', () => {
     const article = articleFromAIPlan(aiVocabularyFixture, { title: null, source: null, url: null, paragraphs: [{ english: [0], translation: [1], notes: [] }] });

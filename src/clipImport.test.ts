@@ -44,7 +44,7 @@ it('consumes a bounded plain-text payload once, without saving an article or mak
   expect(() => consumeClip({ getItem: () => JSON.stringify({ title: '', source: '', url: 'javascript:alert(1)', text: 'text' }), removeItem: vi.fn() })).toThrow('无效');
 });
 
-it('runs the click-to-local-tab delivery with mocked Chrome APIs', async () => {
+it('delivers the clip to the HTTPS website with mocked Chrome APIs', async () => {
   let clicked: ((tab: { id: number; url: string }) => Promise<void>) | undefined;
   const payload = { title: 'Test', source: 'Example', url: 'https://example.com/article', text: 'Visible article. '.repeat(10) };
   const chrome = {
@@ -54,8 +54,18 @@ it('runs the click-to-local-tab delivery with mocked Chrome APIs', async () => {
   };
   runInNewContext(readFileSync('clip-extension/worker.js', 'utf8'), { chrome, setTimeout, clearTimeout });
   await clicked!({ id: 1, url: payload.url });
+  expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'https://marginalia.icu/', active: true });
   expect(chrome.scripting.executeScript.mock.calls[0][0].files).toEqual(['extract.js']);
   expect(chrome.scripting.executeScript.mock.calls[1][0].args).toEqual([payload]);
   expect(chrome.tabs.reload).toHaveBeenCalledWith(9);
   expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ tabId: 1, text: '✓' });
+  const manifest = JSON.parse(readFileSync('clip-extension/manifest.json', 'utf8'));
+  expect(manifest.host_permissions).toEqual(['https://marginalia.icu/*']);
+  expect(manifest.permissions).toEqual(['activeTab', 'scripting']);
+  chrome.tabs.create.mockClear();
+  chrome.scripting.executeScript.mockClear();
+  await clicked!({ id: 2, url: 'https://marginalia.icu/#/library' });
+  expect(chrome.tabs.create).not.toHaveBeenCalled();
+  expect(chrome.scripting.executeScript).not.toHaveBeenCalled();
+  expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ tabId: 2, text: '!' });
 });

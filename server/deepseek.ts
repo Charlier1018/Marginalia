@@ -55,11 +55,18 @@ export function importMiddleware(getKey: () => string, getOrigins = () => proces
     const controller = new AbortController();
     const disconnected = () => { if (!res.writableEnded) controller.abort(); };
     res.on('close', disconnected);
-    try { res.end(JSON.stringify(selection ? { translation: await translateSelection(selection, key, controller.signal) } : translation ? { translations: await translateMissing(translation, key, controller.signal) } : { plan: await organizeWithDeepSeek(text, key, fetch, controller.signal) })); }
+    const streaming = !selection && !translation && req.headers.accept?.includes('application/x-ndjson');
+    let heartbeat: ReturnType<typeof setInterval> | undefined;
+    if (streaming) {
+      res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+      res.write(JSON.stringify({ status: 'processing' }) + '\n');
+      heartbeat = setInterval(() => { if (!res.destroyed && !res.writableEnded) res.write(JSON.stringify({ status: 'processing' }) + '\n'); }, 15000);
+    }
+    try { res.end(JSON.stringify(selection ? { translation: await translateSelection(selection, key, controller.signal) } : translation ? { translations: await translateMissing(translation, key, controller.signal) } : { plan: await organizeWithDeepSeek(text, key, fetch, controller.signal) }) + (streaming ? '\n' : '')); }
     catch (error) {
       const message = error instanceof Error && error.name === 'TimeoutError' ? 'DeepSeek 整理超时，请重试或缩短材料。' : error instanceof Error && !/fetch|network|socket/i.test(error.message) ? error.message : '无法连接 DeepSeek，请检查网络后重试。';
-      if (!res.destroyed) reply(502, message);
+      if (!res.destroyed) { if (streaming) res.end(JSON.stringify({ error: message }) + '\n'); else reply(502, message); }
     }
-    finally { res.off('close', disconnected); }
+    finally { if (heartbeat) clearInterval(heartbeat); res.off('close', disconnected); }
   };
 }

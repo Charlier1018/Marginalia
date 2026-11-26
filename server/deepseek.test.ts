@@ -6,6 +6,27 @@ import { importMiddleware, organizeWithDeepSeek } from './deepseek';
 const plan = { version: 3, title: '', source: '', url: '', paragraphs: [{ english: 'English sentence.', translation: '', notes: [], vocabulary: [] }], unmatched: [] };
 const completion = (content = JSON.stringify(plan), finish_reason = 'stop') => new Response(JSON.stringify({ choices: [{ finish_reason, message: { content } }] }));
 afterEach(() => vi.unstubAllGlobals());
+
+it.each([true, false])('sends an initial status before DeepSeek finishes and preserves final result/error (%s)', async success => {
+  const networkFetch = fetch;
+  let complete!: (response: Response) => void;
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise<Response>(resolve => { complete = resolve; })));
+  const handler = importMiddleware(() => 'test-key');
+  const server = createServer((req, res) => { void handler(req, res, () => res.end()); });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address(); if (!address || typeof address === 'string') throw new Error('Missing address');
+  try {
+    const response = await networkFetch(`http://127.0.0.1:${address.port}/api/import-article`, { method: 'POST', headers: { Origin: 'http://127.0.0.1:5173', 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify({ text: 'English sentence.' }) });
+    expect(response.headers.get('content-type')).toContain('ndjson');
+    const reader = response.body!.getReader();
+    const first = new TextDecoder().decode((await reader.read()).value);
+    expect(first).toContain('processing');
+    complete(success ? completion() : new Response('private upstream', { status: 402 }));
+    let remaining = '';
+    while (true) { const { done, value } = await reader.read(); if (done) break; remaining += new TextDecoder().decode(value); }
+    expect(JSON.parse(remaining)).toEqual(success ? { plan } : { error: 'DeepSeek 余额不足，请检查账户余额。' });
+  } finally { await new Promise<void>(resolve => server.close(() => resolve())); }
+});
 it('uses the server key, JSON mode and numbered lines to classify the source', async () => {
   const request = vi.fn().mockResolvedValue(completion());
   expect(await organizeWithDeepSeek('English sentence.', 'test-only-key', request)).toEqual(plan);

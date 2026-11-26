@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Marginalia 一键剪藏（初版）",
-  "description": "点击后读取当前文章并送到本地阅读空间预览，不自动调用 AI。",
-  "version": "0.1.0",
+  "name": "Marginalia 一键剪藏",
+  "description": "一键提取当前网页文章，送入 Marginalia 检查并保存。仅在点击时读取，不自动调用 AI。",
+  "version": "1.0.1",
   "permissions": ["activeTab", "scripting"],
-  "host_permissions": ["http://127.0.0.1/*"],
+  "host_permissions": ["https://marginalia.icu/*"],
   "background": { "service_worker": "worker.js", "type": "module" },
   "action": { "default_title": "将当前文章导入 Marginalia" }
 }
