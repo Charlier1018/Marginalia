@@ -2,7 +2,13 @@ import type { Annotation, Article, KnowledgeEntry, Occurrence } from './model';
 import { textOf } from './importer';
 import { resolveKnowledgeSource } from './vocabulary';
 
-export interface ThemeBasket { id: string; name: string; entryIds: string[] }
+export const basketColors = [
+  { id: 'sage', name: '鼠尾草' }, { id: 'blue', name: '雾蓝' },
+  { id: 'rose', name: '藕粉' }, { id: 'oat', name: '燕麦' },
+  { id: 'lilac', name: '灰紫' }, { id: 'clay', name: '陶土' },
+] as const;
+export type BasketColor = typeof basketColors[number]['id'];
+export interface ThemeBasket { id: string; name: string; entryIds: string[]; color?: BasketColor }
 export const basketsKey = 'knowledge-theme-baskets';
 export interface CollectionData { entries: KnowledgeEntry[]; sources: Occurrence[]; notes: Annotation[]; articles: Article[] }
 
@@ -53,6 +59,7 @@ export function validateBaskets(value: unknown): ThemeBasket[] {
   return value.map(item => {
     if (!item || typeof item.id !== 'string' || ids.has(item.id) || typeof item.name !== 'string' || !item.name.trim() || !Array.isArray(item.entryIds) || !item.entryIds.every((id: unknown) => typeof id === 'string')) throw new Error('主题篮子格式无效。');
     ids.add(item.id);
-    return { id: item.id, name: item.name, entryIds: [...new Set<string>(item.entryIds)] };
+    return { id: item.id, name: item.name, entryIds: [...new Set<string>(item.entryIds)],
+      ...(basketColors.some(color => color.id === item.color) ? { color: item.color as BasketColor } : {}) };
   });
 }

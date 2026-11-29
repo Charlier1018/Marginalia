@@ -11,6 +11,34 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 40));
 async function click(text: string) { await act(async () => { Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent?.includes(text))!.click(); await pause(); }); }
 async function render() { await act(async () => { root.render(<KnowledgeCollection data={data} onLibrary={vi.fn()} renderSources={() => <p>原文详情</p>} />); await pause(); }); for (let i = 0; i < 20 && !host.querySelector('.kb-keep:not(:disabled)'); i++) await act(async () => { await pause(); }); }
 async function baskets(): Promise<ThemeBasket[]> { return JSON.parse((await db.meta.get(basketsKey))!.value); }
+it('persists a chosen basket color through reopening and renaming', async () => {
+  await render(); await click('主题篮子'); await click('新建主题'); await click('雾蓝');
+  await act(async () => {
+    const field = host.querySelector<HTMLInputElement>('input[maxlength="60"]')!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '蓝色主题');
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await pause(); });
+  expect((await baskets()).find(b => b.name === '蓝色主题')?.color).toBe('blue');
+  expect(host.querySelector('.kb-folder[data-color=blue]')?.textContent).toContain('蓝色主题');
+  await click('蓝色主题');
+  await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="编辑主题篮子"]')!.click(); });
+  await act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await pause(); });
+  expect((await baskets()).find(b => b.name === '蓝色主题')?.color).toBe('blue');
+});
+it('edits a basket color, restores the selection on reopen, and can reset to default', async () => {
+  await render(); await click('主题篮子'); await click('写作');
+  async function edit() { await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="编辑主题篮子"]')!.click(); }); }
+  async function save() { await act(async () => { host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await pause(); }); }
+  await edit(); await click('藕粉'); await save();
+  expect((await baskets())[0]).toMatchObject({ name: '写作', color: 'rose', entryIds: [] });
+  await edit();
+  expect(host.querySelector('[data-color=rose][aria-pressed=true]')).not.toBeNull();
+  await click('雾蓝'); await click('取消');
+  expect((await baskets())[0].color).toBe('rose');
+  await edit(); await click('默认'); await save();
+  expect((await baskets())[0].color).toBeUndefined();
+});
 beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: vi.fn() });

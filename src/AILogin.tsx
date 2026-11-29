@@ -4,7 +4,7 @@ import { ChevronsUpDown, UserRound } from 'lucide-react';
 import { authClient } from './auth';
 import './aiLogin.css';
 
-export default function AILogin() {
+export default function AILogin({ onGuide }: { onGuide?: () => void }) {
   const [email, setEmail] = useState('');
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
@@ -23,7 +23,7 @@ export default function AILogin() {
   const nickname = user && [user.user_metadata?.full_name, user.user_metadata?.name, user.user_metadata?.nickname].find(value => typeof value === 'string' && value.trim());
   const label = nickname || user?.email || (user ? '我的账号' : '未登录');
   return <details className="ai-login"><summary aria-label={label} title={label}><span className="ai-account-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.6} /></span><span className="ai-account-name" title={label}>{label}</span><ChevronsUpDown size={14} aria-hidden="true" /></summary><div className="ai-login-panel">
-    <p className="ai-login-heading">{user ? '我的账号' : '登录阅读空间'}</p>
+    <div className="ai-account-heading"><p className="ai-login-heading">{user ? '我的账号' : '登录阅读空间'}</p>{onGuide && <button className="ai-guide-link" type="button" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); onGuide(); }}>新手指引</button>}</div>
     {user?.email && <p className="ai-account-email">{user.email}</p>}
     <p>测试阶段仅网站所有者可使用 AI。文章仍保存在当前浏览器。</p>
     {user ? <button disabled={busy || !ready || !client} onClick={async () => {

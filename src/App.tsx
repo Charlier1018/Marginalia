@@ -20,6 +20,7 @@ import { updateWelcome } from './welcome';
 import { consumeClip } from './clipImport';
 import AutoBackupPanel from './AutoBackupPanel';
 import AILogin from './AILogin';
+import Onboarding from './ReadingGuide';
 
 function Reference({ label, children, detailId }: { label: string; children: string; detailId?: string }) {
   return <details className="reference" data-reading-detail={detailId}><summary><ChevronRight size={14} />{label}</summary><div className="reference-content">{children}</div></details>;
@@ -56,6 +57,7 @@ export default function App() {
   }, []);
   const [referenceArticle, setReferenceArticle] = useState<Article | undefined>();
   const [backup, setBackup] = useState(false);
+  const [guideRequest, setGuideRequest] = useState(0);
   const [search, setSearch] = useState('');
   const [fontSize, setFontSize] = useState(readFontSize);
   const [fontMenu, setFontMenu] = useState(false);
@@ -136,11 +138,11 @@ export default function App() {
       <button className="primary-button import-button" disabled={loading || !!error} onClick={() => setImporting(true)}><Plus size={17} />导入文章</button>
       <div className="nav-label">我的阅读空间</div>
       <button className={`nav-item ${page === 'home' ? 'selected' : ''}`} onClick={openHome}><House size={18} />阅读角</button>
-      <button className={`nav-item ${['library', 'reader', 'organize'].includes(page) ? 'selected' : ''}`} onClick={() => setActiveId(null)}><Library size={18} />文章库<span className="nav-count">{articles.length.toString().padStart(2, '0')}</span></button>
-      <button className={`nav-item ${page === 'knowledge' ? 'selected' : ''}`} onClick={openKnowledge}><Bookmark size={18} />知识库</button>
+      <button data-guide="library" className={`nav-item ${['library', 'reader', 'organize'].includes(page) ? 'selected' : ''}`} onClick={() => setActiveId(null)}><Library size={18} />文章库<span className="nav-count">{articles.length.toString().padStart(2, '0')}</span></button>
+      <button data-guide="knowledge" className={`nav-item ${page === 'knowledge' ? 'selected' : ''}`} onClick={openKnowledge}><Bookmark size={18} />知识库</button>
       <button className={`nav-item ${page === 'journey' ? 'selected' : ''}`} onClick={openJourney}><Clock3 size={18} />学习历程</button></div>
       <div className="sidebar-section"><div className="nav-label">最近导入</div><div className="recent-articles" tabIndex={0} role="region" aria-label="最近导入文章">{articles.slice(0, 3).map(a => <button key={a.id} className={`recent-article ${activeId === a.id ? 'active' : ''}`} onClick={() => setActiveId(a.id)}><span className="recent-dot" /><span>{a.title}</span></button>)}</div></div>
-      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(true)} aria-haspopup="dialog"><ShieldCheck size={16} /><span>本地存储与备份</span></button><AILogin /></div>
+      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(true)} aria-haspopup="dialog"><ShieldCheck size={16} /><span>本地存储与备份</span></button><AILogin onGuide={() => setGuideRequest(value => value + 1)} /></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div><span className="topbar-motto">A little reading, a lasting thought.</span><div className="topbar-appearance"><ThemeSwitcher /></div></header>
@@ -164,6 +166,7 @@ export default function App() {
       </main>{drawerOpen && active && page === 'reader' && <div className="annotation-panel-host" ref={setPanelHost} />}</div>
     </div>
     {(importing || referenceArticle) && <ImportDialog initialMaterial={clipMaterial} article={referenceArticle} onClose={() => { setImporting(false); setClipMaterial(undefined); setReferenceArticle(undefined); }} onSave={saveArticle} />}
+    <Onboarding request={guideRequest} ready={!loading && !error && !importing && !referenceArticle} page={page} backup={backup} sampleId={articles.find(article => article.sample)?.id} onLibrary={() => setActiveId(null)} onRead={setActiveId} onKnowledge={openKnowledge} onJourney={openJourney} onBackup={() => setBackup(true)} onCloseBackup={() => setBackup(false)} />
     {notice && <div className="toast" role="status"><Check size={16} />{notice}</div>}
   </div>;
 }

@@ -20,3 +20,9 @@
   .ai-login summary { justify-content: center; padding: 8px 0; }
   .ai-account-name, .ai-login summary>svg { display: none; }
 }
+
+.ai-account-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.ai-account-heading .ai-login-heading { margin: 0; }
+.ai-login-panel .ai-guide-link { padding: 3px 0; border: 0; border-radius: 0; font-size: 12px; color: #748467; text-decoration: underline; text-underline-offset: 4px; }
+:root[data-theme=dark] .ai-login-panel .ai-guide-link { color: var(--night-accent); }
+.ai-guide-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

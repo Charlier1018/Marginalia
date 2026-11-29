@@ -28,7 +28,7 @@ it('backs up multiple baskets referencing the same entry and restores them on re
   const record = newAnnotation(sampleArticle.id, 'note', [makeAnchor(sampleArticle.paragraphs[0], 0, 5)], '用法');
   await saveAnnotations(sampleArticle.id, [record]); await collectAnnotation(record, 'keep', '保留');
   const id = (await db.knowledge.toArray())[0].id;
-  const baskets = [{ id: 'one', name: '写作', entryIds: [id] }, { id: 'two', name: '阅读', entryIds: [id] }];
+  const baskets = [{ id: 'one', name: '写作', entryIds: [id], color: 'rose' }, { id: 'two', name: '阅读', entryIds: [id] }];
   await db.meta.put({ key: basketsKey, value: JSON.stringify(baskets) });
   const backup = readBackup(await exportData());
   await restoreArticles([], []);

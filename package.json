@@ -5,8 +5,8 @@
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
+    "dev": "node scripts/package-extension.mjs && vite --host 127.0.0.1",
+    "build": "node scripts/package-extension.mjs && tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "build:cloudflare": "pnpm build && tsc -p tsconfig.worker.json && wrangler deploy --dry-run --outdir .wrangler/dry-run",

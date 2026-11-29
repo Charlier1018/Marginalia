@@ -7,13 +7,14 @@ import { preparePastedArticle } from './pasteImporter';
 import { referenceLossMessage } from './referenceChanges';
 import { prepareAIArticle } from './aiImporter';
 import { applyTranslations, requestTranslations } from './translateArticle';
+import ExtensionInstall from './ExtensionInstall';
 
 export default function ImportDialog({ onClose, onSave, article, initialMaterial }: { onClose: () => void; onSave: (article: Article) => Promise<void>; article?: Article; initialMaterial?: string }) {
   const [draft, setDraft] = useState<ImportDraft>({ title: '', source: '', url: '', body: '', reference: article?.referenceText ?? '' });
   const [preview, setPreview] = useState<Article | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [mode, setMode] = useState<'paste' | 'manual'>('paste');
+  const [mode, setMode] = useState<'paste' | 'manual' | 'clip'>('paste');
   const [material, setMaterial] = useState(initialMaterial ?? '');
   const [organizing, setOrganizing] = useState(false);
   const [translating, setTranslating] = useState(false);
@@ -63,8 +64,8 @@ export default function ImportDialog({ onClose, onSave, article, initialMaterial
     <div className="import-steps"><span className={!preview ? 'current' : ''}>01 添加内容</span><ArrowRight size={14} /><span className={preview ? 'current' : ''}>02 检查并保存</span></div>
     {!preview ? <div className="import-form">
       {initialMaterial && <p className="muted">已接收浏览器剪藏。请检查正文、已有译文、词汇讲解及文末是否完整；尚未调用 AI 或保存文章。</p>}
-      {!article && <><div className="import-modes" role="group" aria-label="导入方式"><button disabled={organizing} aria-pressed={mode === 'paste'} onClick={() => { setMode('paste'); setError(''); }}>整篇粘贴</button><button disabled={organizing} aria-pressed={mode === 'manual'} onClick={() => { setMode('manual'); setError(''); }}>手动导入</button></div><p className="muted">可使用 DeepSeek 整理已有内容，不会自动补写翻译或讲解。基础规则与手动导入仍可使用，切换方式会保留各自输入。</p></>}
-      {!article && mode === 'paste' ? <><label htmlFor="import-material">整篇文章<textarea id="import-material" readOnly={organizing} autoFocus rows={14} value={material} onChange={e => setMaterial(e.target.value)} placeholder={'粘贴整篇文章，可包含标题、中英对照和讲解。\n\n标题：A small change\n来源：自编示例\n原文：Small changes can make a difference.\n译文：小小的改变也能带来不同。\n讲解：make a difference 表示“产生影响”。'} /></label><p className="muted">AI 整理不要求标签、音标或固定排版，可识别中英混排、自然语言解释及文末词汇讲解。请检查整理结果；基础规则整理仍需较明确的格式。</p></> : <>{article ? <p className="muted">{article.title}<br />重新识别会生成一份新的参考归段预览，保存时替换当前译文、讲解与文末补充；正文和段落位置保持不变。关闭窗口可取消。</p> : <><p className="muted">复制正文到下方，保留段落和基本格式。</p>
+      {!article && <><div className="import-modes" role="group" aria-label="导入方式"><button disabled={organizing} aria-pressed={mode === 'clip'} onClick={() => { setMode('clip'); setError(''); }}>网页剪藏</button><button disabled={organizing} aria-pressed={mode === 'paste'} onClick={() => { setMode('paste'); setError(''); }}>整篇粘贴</button><button disabled={organizing} aria-pressed={mode === 'manual'} onClick={() => { setMode('manual'); setError(''); }}>手动导入</button></div>{mode !== 'clip' && <p className="muted">可使用 DeepSeek 整理已有内容，不会自动补写翻译或讲解。基础规则与手动导入仍可使用，切换方式会保留各自输入。</p>}</>}
+      {!article && mode === 'clip' ? <ExtensionInstall /> : !article && mode === 'paste' ? <><label htmlFor="import-material">整篇文章<textarea id="import-material" readOnly={organizing} autoFocus rows={14} value={material} onChange={e => setMaterial(e.target.value)} placeholder={'粘贴整篇文章，可包含标题、中英对照和讲解。\n\n标题：A small change\n来源：自编示例\n原文：Small changes can make a difference.\n译文：小小的改变也能带来不同。\n讲解：make a difference 表示“产生影响”。'} /></label><p className="muted">AI 整理不要求标签、音标或固定排版，可识别中英混排、自然语言解释及文末词汇讲解。请检查整理结果；基础规则整理仍需较明确的格式。</p></> : <>{article ? <p className="muted">{article.title}<br />重新识别会生成一份新的参考归段预览，保存时替换当前译文、讲解与文末补充；正文和段落位置保持不变。关闭窗口可取消。</p> : <><p className="muted">复制正文到下方，保留段落和基本格式。</p>
       <label>文章标题 <span className="required">*</span><input autoFocus value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="给这篇文章一个标题" /></label>
       <div className="form-row"><label>原文来源<input value={draft.source} onChange={e => setDraft({ ...draft, source: e.target.value })} placeholder="例如 CNBC" /></label><label>来源链接（可选）<input type="url" value={draft.url} onChange={e => setDraft({ ...draft, url: e.target.value })} placeholder="https://mp.weixin.qq.com/…" /></label></div>
       <label>英文原文 <span className="required">*</span></label>
@@ -105,6 +106,6 @@ export default function ImportDialog({ onClose, onSave, article, initialMaterial
     </div>}
     {error && <p className="error" role="alert">{error}</p>}
     {!preview && !article && mode === 'paste' && <p className="muted import-ai-notice" role="status">{organizing ? 'DeepSeek 正在整理，通常需要一些时间。取消后会保留输入。' : '点击 AI 整理会将整篇材料发送至 DeepSeek，并产生 API 用量费用。基础规则整理仅在本地进行。'}</p>}
-    <footer className="dialog-footer"><button className="text-button" disabled={saving || translating} onClick={organizing ? () => request.current?.abort() : preview ? () => { cached.current = { key: inputKey, article: preview }; setPreview(null); setError(''); } : close}>{organizing ? '取消整理' : preview ? <><ArrowLeft size={16} />返回调整</> : '取消'}</button><div className="import-actions">{!preview && !article && mode === 'paste' && <button className="text-button" disabled={organizing} onClick={() => next(false)}>基础整理并预览</button>}<button className="primary-button" disabled={saving || organizing || translating} onClick={preview ? save : () => next(!article && mode === 'paste')}>{preview ? <><Check size={16} />{saving ? '正在保存…' : article ? '保存参考内容' : '保存并开始阅读'}</> : <><ClipboardPaste size={16} />{organizing ? '正在整理…' : article ? '重新识别并预览' : mode === 'paste' ? 'AI 整理并预览' : '预览文章'}<ArrowRight size={16} /></>}</button></div></footer>
+    <footer className="dialog-footer"><button className="text-button" disabled={saving || translating} onClick={organizing ? () => request.current?.abort() : preview ? () => { cached.current = { key: inputKey, article: preview }; setPreview(null); setError(''); } : close}>{organizing ? '取消整理' : preview ? <><ArrowLeft size={16} />返回调整</> : '取消'}</button><div className="import-actions">{!preview && !article && mode === 'paste' && <button className="text-button" disabled={organizing} onClick={() => next(false)}>基础整理并预览</button>}{!preview && !article && mode === 'clip' ? <button className="primary-button" onClick={() => setMode('paste')}>改用整篇粘贴<ArrowRight size={16} /></button> : <button className="primary-button" disabled={saving || organizing || translating} onClick={preview ? save : () => next(!article && mode === 'paste')}>{preview ? <><Check size={16} />{saving ? '正在保存…' : article ? '保存参考内容' : '保存并开始阅读'}</> : <><ClipboardPaste size={16} />{organizing ? '正在整理…' : article ? '重新识别并预览' : mode === 'paste' ? 'AI 整理并预览' : '预览文章'}<ArrowRight size={16} /></>}</button>}</div></footer>
   </dialog>;
 }

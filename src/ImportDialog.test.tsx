@@ -139,3 +139,20 @@ it('keeps preview content after translation failure, then fills missing translat
   expect(saved.paragraphs[1].translation).toBe('第二段译文。');
   expect(saved.paragraphs[1].translationOrigin).toBe('ai');
 });
+
+it('offers a downloadable extension with browser instructions and retains paste drafts when switching', () => {
+  const onSave = vi.fn();
+  act(() => root.render(<ImportDialog onClose={() => {}} onSave={onSave} />));
+  fill(container.querySelector('#import-material')!, 'My article draft');
+  click('网页剪藏');
+  const download = container.querySelector<HTMLAnchorElement>('a[download]')!;
+  expect(download.getAttribute('href')).toBe('/downloads/marginalia-clip.zip');
+  expect(download.download).toMatch(/^marginalia-clip-.*\.zip$/);
+  expect(container.textContent).toContain('chrome://extensions');
+  expect(container.textContent).toContain('不能直接选择 ZIP');
+  expect(container.textContent).not.toContain('AI 整理并预览');
+  click('Edge'); expect(container.textContent).toContain('edge://extensions');
+  click('改用整篇粘贴');
+  expect(container.querySelector<HTMLTextAreaElement>('#import-material')!.value).toBe('My article draft');
+  expect(onSave).not.toHaveBeenCalled();
+});
