@@ -4,11 +4,9 @@
 
 ## 首次安装
 
-1. 确认 `https://marginalia.icu/` 能打开。若要使用 AI，可先在该网站登录。
+1. 在 `https://marginalia.icu/` 的「导入文章 → 网页剪藏」下载 ZIP 并解压。剪藏不要求先登录；测试阶段 AI 仅网站所有者可用，其他用户可选择基础整理。
 2. 在 Chrome 地址栏输入 `chrome://extensions`，开启“开发者模式”。
-3. 点击“加载已解压的扩展程序”，选择这个文件夹：
-
-   `C:\Users\任齐翔\Desktop\ENGlearningWeb\clip-extension`
+3. 点击“加载已解压的扩展程序”，选择解压后的 `marginalia-clip` 文件夹；该目录应直接包含 `manifest.json`。不要选择 ZIP 或包外层目录。开发者也可直接加载项目中的 `clip-extension` 目录。
 
 4. 在浏览器右上角的扩展菜单中，将“Marginalia 一键剪藏”固定到工具栏。
 

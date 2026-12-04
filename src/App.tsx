@@ -11,7 +11,7 @@ import LearningJourney from './LearningJourney';
 import Home from './Home';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useJourney } from './useJourney';
-import { useHitokoto } from './useHitokoto';
+import quotes from './quotes.json';
 import { readBackup } from './backup';
 import { useNavigation } from './navigation';
 import { readFontSize, useReadingPosition } from './readingPosition';
@@ -35,7 +35,7 @@ export default function App() {
     return () => { document.removeEventListener('visibilitychange', updateTitle); document.title = originalTitle; };
   }, []);
   const journey = useJourney();
-  const quote = useHitokoto();
+  const [quote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]);
   const [articles, setArticles] = useState<Article[]>([]);
   const { articleId: activeId, navigate: setActiveId, reset: resetNavigation, page, annotationId, openKnowledge, openOrganize, openSource, openJourney, openHome } = useNavigation();
   const [knowledgeCount, setKnowledgeCount] = useState(0);
@@ -119,13 +119,13 @@ export default function App() {
       const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `marginalia-${new Date().toLocaleDateString('sv-SE')}.json`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000); setNotice('已导出文章、批注与知识库备份');
+      setTimeout(() => URL.revokeObjectURL(url), 1000); setNotice('已导出文章、批注、知识库与主题篮子备份');
     } catch { setError('备份导出失败，请重试。'); }
   }
   async function importBackup(selected: File) {
     try {
       const restored = readBackup(JSON.parse(await selected.text()));
-      if (!window.confirm(`备份包含 ${restored.articles.length} 篇文章、${restored.annotations.length} 条批注与标记及 ${restored.knowledge.length} 条知识。恢复将替换当前全部 ${articles.length} 篇文章、批注与标记及知识库，请先导出当前数据。继续恢复吗？`)) return;
+      if (!window.confirm(`备份包含 ${restored.articles.length} 篇文章、${restored.annotations.length} 条批注与标记、${restored.knowledge.length} 条知识及 ${restored.baskets.length} 个主题篮子。恢复将替换当前全部 ${articles.length} 篇文章、批注与标记、知识库及主题篮子，不影响学习历程。已开启的自动备份也会更新，请先另存当前数据。继续恢复吗？`)) return;
       await restoreArticles(restored.articles, restored.annotations, restored.knowledge, restored.occurrences, restored.baskets);
       setArticles(await loadArticles()); resetNavigation(); setBackup(false); setNotice('备份已恢复');
     } catch (e) { setError(`恢复失败：${e instanceof Error ? e.message : '文件无法读取'}。现有数据未被替换。`); }

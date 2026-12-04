@@ -4,6 +4,7 @@ import App from './App';
 import './styles.css';
 import './theme.css';
 import './botanical.css';
+import './colorRoles.css';
 import { initializeWelcome } from './welcome';
 import { authClient } from './auth';
 

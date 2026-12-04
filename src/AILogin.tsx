@@ -25,7 +25,7 @@ export default function AILogin({ onGuide }: { onGuide?: () => void }) {
   return <details className="ai-login"><summary aria-label={label} title={label}><span className="ai-account-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.6} /></span><span className="ai-account-name" title={label}>{label}</span><ChevronsUpDown size={14} aria-hidden="true" /></summary><div className="ai-login-panel">
     <div className="ai-account-heading"><p className="ai-login-heading">{user ? '我的账号' : '登录阅读空间'}</p>{onGuide && <button className="ai-guide-link" type="button" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); onGuide(); }}>新手指引</button>}</div>
     {user?.email && <p className="ai-account-email">{user.email}</p>}
-    <p>测试阶段仅网站所有者可使用 AI。文章仍保存在当前浏览器。</p>
+    <p>测试阶段仅网站所有者可使用 AI。文章、批注与收藏保存在当前浏览器，登录不会开启云同步。</p>
     {user ? <button disabled={busy || !ready || !client} onClick={async () => {
       if (!client) return;
       setBusy(true);

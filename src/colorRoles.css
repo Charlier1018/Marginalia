@@ -1,0 +1,90 @@
+/* Reading content is neutral; green identifies actions and selected states. */
+:root {
+  --content-ink: #343a35;
+  --content-muted: #60695f;
+  --content-soft: #656d62;
+  --action-ink: #3c5647;
+  --action-fill: #3c5647;
+  --action-hover: #304838;
+  --action-on: #ffffff;
+  --status-warning: #805d23;
+  --status-error: #994b39;
+  --metadata-surface: #eceee8;
+  --appearance-ink: var(--content-muted);
+  --appearance-accent: var(--action-ink);
+}
+:root[data-theme=dark] {
+  --content-ink: #e4e7e2;
+  --content-muted: #b8bfb6;
+  --content-soft: #a2aaa0;
+  --action-ink: #c1d4a6;
+  --action-fill: #a9c28f;
+  --action-hover: #bed4a7;
+  --action-on: #283522;
+  --status-warning: #e2c88f;
+  --status-error: #efb09d;
+  --metadata-surface: #303630;
+  --appearance-ink: var(--content-muted);
+  --appearance-accent: var(--action-ink);
+  --night-ink: var(--content-ink);
+  --night-muted: var(--content-muted);
+  --night-soft: var(--content-soft);
+}
+
+:root[data-theme] :is(.home-page,.knowledge-page,.lj-page,.reader,.english,.preview-english,
+  .personal-note,.knowledge-context,.knowledge-entry>p,.knowledge-source blockquote,
+  .annotation-card blockquote,.note-dialog blockquote,.note-dialog,.import-dialog,
+  .library-heading h1,.article-row-main h3,.reader h1,.home-intro h1,.home-destination h3,
+  .knowledge-heading h1,.organized-note h2,.knowledge-source h3,.lj-header h1,.lj-stat strong,
+  .dialog-heading h2,.note-dialog h2,.import-preview h3) {
+  color: var(--content-ink);
+}
+
+:root[data-theme] :is(.muted,.brand-caption,.nav-label,.recent-article:not(.active),
+  .version,.breadcrumb,.breadcrumb span,.topbar-motto,.local-status,.eyebrow,.row-meta,
+  .row-date,.row-number,.article-meta,.paragraph-number,.reading-note,.reference,
+  .original-reference,.article-end,.library-heading p,.library-footnote,.empty-state,
+  .annotation-hint,.annotation-save-status,.saved-status,.annotation-card-heading,
+  .annotation-drawer h2 small,.annotation-disclosure>summary>span,
+  .unlocated-references h3 small,.unlocated-supplement>summary,.knowledge-list-meta,
+  .organized-note details,.collected-meaning,.knowledge-entry-meta,.knowledge-status,
+  .home-welcome,.home-kicker,.home-intro>p,.home-book-top,.home-book-meta,.home-book-bottom,
+  .home-section-title>span,.home-destination p,.home-card-count,.home-footer,.home-date,
+  .home-date>small,.lj-status:not(.is-active),.lj-title-quote,.lj-section-head p,.lj-unit,
+  .lj-period>div>span,.lj-stat>span,.lj-stat>div>span,.lj-stat p,.lj-comparison,.lj-axis,
+  .lj-date-label,.lj-trend-caption,.lj-weekdays,.lj-month,.lj-legend,.lj-tooltip-date,
+  .lj-tooltip-status,.lj-tooltip>strong>span,.guide-meta,.guide-missing,
+  .extension-note,.extension-download>span,.kb-tally,.kb-footnote,.kb-nav small,.nav-item:not(.selected)) {
+  color: var(--content-muted);
+}
+:root[data-theme] :is(.import-form label,.import-preview label,.note-dialog label,
+  .collection-dialog label,.search-field,.annotation-filters button) {
+  color: var(--content-muted);
+}
+:root[data-theme] :is(input,textarea)::placeholder,
+:root[data-theme] .rich-input:empty::before {
+  color: var(--content-soft);
+  opacity: 1;
+}
+:root[data-theme] :is(.search-field input,.reference-content) { color: var(--content-ink); }
+:root[data-theme] .kb-collection { --kb-ink:var(--content-ink); --kb-muted:var(--content-muted); }
+:root[data-theme] .reading-assistant { --assistant-ink:var(--content-ink); --assistant-muted:var(--content-muted); }
+:root[data-theme] .backup-dialog { --backup-ink:var(--content-ink); --backup-muted:var(--content-muted); }
+
+/* Metadata looks informational rather than selected or actionable. */
+:root[data-theme] :is(.source-pill,.sample-badge,.nav-count,.library-controls h2>span) {
+  color: var(--content-muted);
+  background: var(--metadata-surface);
+}
+:root[data-theme] :is(.text-button,.backup-trigger,.ai-guide-link,.reference[open]>summary) {
+  color: var(--action-ink);
+}
+:root[data-theme] .primary-button {
+  color: var(--action-on);
+  background: var(--action-fill);
+  border-color: var(--action-fill);
+}
+:root[data-theme] .primary-button:hover { background:var(--action-hover); border-color:var(--action-hover); }
+:root[data-theme] :is(.save-saved,.lj-status.is-active) { color: var(--action-ink); }
+:root[data-theme] :is(.save-saving,.reference-warning) { color: var(--status-warning); }
+:root[data-theme] :is(.save-error,.error,.error-banner,.annotation-error) { color: var(--status-error); }

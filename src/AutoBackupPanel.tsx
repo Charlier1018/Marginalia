@@ -45,6 +45,6 @@ export default function AutoBackupPanel({ visible, ready, onOpen, onClose, onExp
       {status.error && <p className="annotation-error" role="alert">{status.error}</p>}
     </section>
     <section className="backup-manual-section" aria-label="手动备份与恢复"><h3>手动备份与恢复</h3><div className="backup-manual-actions"><button className="secondary-button" disabled={!ready} onClick={onExport}><ArrowDownToLine size={16} />导出备份</button><button className="secondary-button" disabled={!ready} onClick={onRestore}><Upload size={16} />恢复备份</button></div><p className="backup-help">恢复会替换当前数据；已开启的自动备份也会随之更新。</p></section>
-    <footer><details><summary>备份范围与注意事项</summary><p>包含文章、批注、知识库及来源和主题篮子，不含学习时长与助手对话。自动备份仅在网页运行时更新同一文件，不保留历史版本，请选择专用文件。</p></details><p>关闭此窗口不会停止自动备份。</p></footer>
+    <footer><details><summary>备份范围与注意事项</summary><p>包含文章、批注、知识库及来源和主题篮子，不含学习历程与助手对话。数据保存在当前浏览器，登录不会开启云同步。自动备份仅在网页运行时更新同一文件，不保留历史版本，请选择专用文件。</p></details><p>关闭此窗口不会停止自动备份。</p></footer>
   </dialog>;
 }

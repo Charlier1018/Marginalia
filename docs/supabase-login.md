@@ -11,10 +11,10 @@
 
 ## 配置
 
-本地 `.env.local` 已填入本次提供的项目 URL、公开 Publishable Key 和本人 UID。未读取或打印已有 DeepSeek 密钥。
-重新启动 `pnpm dev` 后，左下角“未登录”输入该账号邮箱；在同一个浏览器打开邮件链接后返回网站。
+在项目根目录 `.env.local` 配置项目 URL、公开 Publishable Key、所有者 UID 和服务端 DeepSeek 密钥；变量名见下表。不要提交环境文件或在文档中记录真实密钥。
+重新启动 `pnpm dev` 后，在左下角账号入口输入已有账号邮箱；在同一个浏览器打开邮件链接后返回网站。
 
-Vercel 部署时需要填写这些环境变量，然后重新部署：
+环境变量如下；Cloudflare 的构建与运行时配置位置见 [Cloudflare 部署说明](cloudflare-deployment.md)，Vercel 在项目环境变量中配置后重新部署：
 
 ```text
 VITE_SUPABASE_URL=https://你的项目.supabase.co
@@ -29,6 +29,6 @@ DEEPSEEK_API_KEY=你的DeepSeek密钥
 本地 Vite、预览和四个线上函数均执行相同权限检查。邮件回调在应用哈希路由初始化前处理。
 
 文章继续保存在浏览器 IndexedDB，登录不提供云同步。已接入 AI 限流与每日额度，需要按 [AI 额度设置](ai-quota.md) 执行一次数据库脚本；未初始化时暂停 AI 调用。
-自动化测试使用模拟身份响应，不发送真实邮件或消耗 AI 余额。真实邮件投递、回调以及线上部署仍需用户完成后台配置后验证。
+自动化测试使用模拟身份响应，不发送真实邮件或消耗 AI 余额。真实邮件投递和回调需在实际配置环境验证，不能根据模拟测试推断已经可用。
 
 参考：https://supabase.com/docs/reference/javascript/auth-getuser 和 https://supabase.com/docs/guides/auth/redirect-urls

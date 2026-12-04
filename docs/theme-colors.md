@@ -1,5 +1,25 @@
 # Theme colors
 
+## Semantic text and action colors (2026-11-29)
+
+`src/colorRoles.css` supplies shared content and action colors after the existing theme styles. Plant artwork, opacity, masks, page backgrounds, knowledge-basket custom colors and chart scales are unchanged.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Content | `#343a35` | `#e4e7e2` |
+| Supporting text, dates, source labels | `#60695f` | `#b8bfb6` |
+| Placeholder text | `#656d62` | `#a2aaa0` |
+| Primary button fill | `#3c5647` | `#a9c28f` |
+| Primary button text | `#ffffff` | `#283522` |
+| Warning text | `#805d23` | `#e2c88f` |
+| Error text | `#994b39` | `#efb09d` |
+
+Metadata badges use neutral surfaces; green remains for branding, actions, selection and success. Saving uses amber, errors use brick red, with the existing status text and icons retained.
+
+Checked supporting/placeholder text against the light paper and neutral badge surfaces: minimum 4.88:1 and 4.59:1 respectively. Against the dark base/card/badge surfaces: minimum 6.58:1 and 5.18:1. Primary button text is 8.03:1 (light) and 6.66:1 (dark). These checks exclude image overlays and custom basket surfaces; they are not a full accessibility audit. Both themes were visually reviewed in the local article library.
+
+## Previous color conversion record
+
 New theme and date colors, expressed in equivalent OKLCH values. Existing light layout colors remain in their original stylesheets. The table lists every color converted in this change.
 
 | Before | After |

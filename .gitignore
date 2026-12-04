@@ -10,3 +10,16 @@ dist/
 .vite-local.*.log
 .wrangler/
 .dev.vars*
+
+# Local UE capture workspace and generated deliverables
+.ue-work-*/
+ue-output-*/
+Marginalia-UE-*/
+Marginalia-UE-*.zip
+
+# Local design reference images
+/reference_pic/
+
+# Local product requirements documents
+/PRD文档/
+/Marginalia_PRD_v0.1.md

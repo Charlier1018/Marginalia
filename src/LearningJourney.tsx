@@ -5,9 +5,10 @@ import { addDays, addMonths, comparison, dailyTotals, dayKey, duration, formatMi
 import type { useJourney } from './useJourney';
 import './learningJourney.css';
 
-type Props = ReturnType<typeof useJourney> & { quote: string };
+type Props = ReturnType<typeof useJourney> & { quote: { text: string; zh: string; author: string; work: string } };
 export default function LearningJourney({ config, intervals, error, tracking, quote }: Props) {
   const tooltipId = useId();
+  const [translated, setTranslated] = useState(false);
   const [tooltip, setTooltip] = useState<{ date: string; x: number; y: number; below: boolean } | null>(null);
   const [period, setPeriod] = useState<Period>('week');
   const [anchor, setAnchor] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export default function LearningJourney({ config, intervals, error, tracking, qu
   }
   if (!config) return <div className="empty-state" role="status">{error || '正在打开学习历程…'}</div>;
   return <div className="lj-page">
-    <header className="lj-header"><div><span className="eyebrow">LEARNING JOURNEY</span><div className="lj-title-line"><h1>学习历程</h1><p className="lj-title-quote" aria-live="polite">{quote}</p></div></div><span className={`lj-status ${tracking ? 'is-active' : ''}`}><i />{tracking ? '正在记录' : '本地记录'}</span></header>
+    <header className="lj-header"><div><span className="eyebrow">LEARNING JOURNEY</span><div className="lj-title-line"><h1>学习历程</h1><p className="lj-title-quote"><span lang={translated ? 'zh-CN' : 'en'} aria-live="polite">{translated ? quote.zh : quote.text}</span><small className="lj-quote-source"> — {quote.work === 'Commonly attributed' ? `常被归于 ${quote.author}` : `${quote.author} · ${quote.work}`}</small>{' '}<button type="button" className="lj-quote-toggle" aria-label={translated ? '查看英文原句' : '查看中文译文'} onClick={() => setTranslated(value => !value)}>{translated ? '原' : '译'}</button></p></div></div><span className={`lj-status ${tracking ? 'is-active' : ''}`}><i />{tracking ? '正在记录' : '本地记录'}</span></header>
     {error && <div className="error-banner" role="alert">{error}</div>}
     <section className="lj-overview" aria-label="学习概况">
       <div className="lj-section-head"><h2>学习概况</h2><div className="lj-switch" role="group" aria-label="统计周期">{(['week', 'month'] as const).map(value => <button key={value} aria-pressed={period === value} className={period === value ? 'active' : ''} onClick={() => { setPeriod(value); setAnchor(null); setTrendDay(null); }}>{value === 'week' ? '周' : '月'}</button>)}</div></div>

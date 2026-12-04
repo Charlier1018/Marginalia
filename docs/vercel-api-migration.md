@@ -1,13 +1,13 @@
-# Vercel AI 接口迁移与来源白名单（第 2、3 步）
+# Vercel AI 接口与来源白名单
 
-部署方案：GitHub 保存源代码，Vercel 托管 Vite 前端和 Node.js 服务端函数。
+本文说明 Vercel 部署配置；Cloudflare Workers 配置见 [Cloudflare 部署说明](cloudflare-deployment.md)。Vercel 方案由 GitHub 保存源代码，Vercel 托管 Vite 前端和 Node.js 服务端函数。
 目标为测试阶段仅允许本人调用 AI，后期再开放给登录用户。目前已迁移接口并实现来源白名单及本人 UID 身份校验，配置见 [Supabase 登录说明](supabase-login.md)。
 
-## 本次改动
+## 接口
 
 | 地址 | 功能 | 返回格式 |
 | --- | --- | --- |
-| `/api/import-article` | 文章 AI 整理 | JSON `{ plan }` |
+| `/api/import-article` | 文章 AI 整理 | JSON `{ plan }`；请求 NDJSON 时返回流式事件 |
 | `/api/translate-article` | 翻译缺失段落 | JSON `{ translations }` |
 | `/api/translate-selection` | 划词翻译 | JSON `{ translation }` |
 | `/api/assistant-chat` | 阅读助手 | NDJSON：`delta`、`done` 或 `error` |
@@ -25,7 +25,7 @@
 - `pnpm test`：完整回归。
 - `pnpm build`：类型检查和生产前端构建。注意：此命令不等于 Vercel 已构建或部署函数。
 
-## 来源白名单配置（第 3 步已实现）
+## 来源白名单配置
 
 四类接口共用 `server/requestOrigin.ts`，按协议、域名和端口精确匹配，不信任 Host 或转发头来自动放行。
 内置本地开发地址 `http://127.0.0.1:5173`、`http://localhost:5173`，以及本地预览的同主机 4173 端口。
@@ -42,12 +42,12 @@ APP_ALLOWED_ORIGINS=https://your-project.vercel.app
 缺少 Origin、`Origin: null`、未授权来源及不正确的 Content-Type 返回 403，不调用 DeepSeek。
 前端与 API 使用同一域名，不额外开启跨域 CORS。来源校验不是身份验证，直接请求仍可伪造 Origin。
 
-## 上线前剩余工作
+## 部署验收
 
-正式公开上线前需提醒用户安排并检查[首次使用新手指引](onboarding-requirements.md)。当前仅记录需求，暂不实现。
+新手指引已实现，支持首次使用提示、分章节查看及随时退出，规则见[新手指引说明](onboarding-requirements.md)。部署后检查账号菜单入口与首次触发。
 
-限流和每日额度已接入，需按 [AI 额度设置](ai-quota.md) 初始化数据库。之后还需修改剪藏扩展正式地址，并完成线上登录和 AI 功能验收。身份配置缺失或额度检查不可用时，AI 接口拒绝请求。
-未执行 GitHub 上传、Vercel 发布或线上实测。正式验收必须在上述准备完成后，停止本地 Vite，再对线上四类功能逐项验证。
+限流和每日额度已接入，需按 [AI 额度设置](ai-quota.md) 初始化数据库。扩展已连接 `https://marginalia.icu/`；更换域名时需同步更新扩展地址与权限。身份配置缺失或额度检查不可用时，AI 接口拒绝请求。
+本地测试或构建不能证明线上部署成功。验收时停止本地 Vite，对正式站点的邮件登录、四类 AI 功能、流式回答、权限与额度拦截逐项验证，并确认扩展 ZIP 可下载、安装后可将文章送回正式网站。
 
 参考：
 - https://vercel.com/docs/frameworks/frontend/vite

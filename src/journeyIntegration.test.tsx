@@ -41,9 +41,16 @@ it('upgrades v3 in place, preserving articles, notes, knowledge, sources and exi
 it('keeps cumulative and current streak metrics independent of week/month selection', async () => {
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-21T12:00:00+08:00'));
   const intervals = ['2026-09-01', '2026-10-20', '2026-10-21'].map(date => ({ id: date, start: Date.parse(`${date}T10:00:00+08:00`), end: Date.parse(`${date}T10:10:00+08:00`) }));
-  await act(async () => root.render(<LearningJourney config={{ startedAt: Date.parse('2026-09-01T00:00:00+08:00'), timeZone: 'Asia/Shanghai', version: 1 }} intervals={intervals} error="" tracking={false} quote="测试语句 —— 出处" />));
+  await act(async () => root.render(<LearningJourney config={{ startedAt: Date.parse('2026-09-01T00:00:00+08:00'), timeZone: 'Asia/Shanghai', version: 1 }} intervals={intervals} error="" tracking={false} quote={{ text: "One page at a time.", zh: "一页一页地读。", author: "Demo Author", work: "Reading Notes" }} />));
   const stats = () => Array.from(host.querySelectorAll('.lj-stat strong')).map(el => el.textContent);
+  expect(host.querySelector('.lj-title-quote')!.textContent).toBe('One page at a time. — Demo Author · Reading Notes 译');
+  await click('译');
+  expect(host.querySelector('.lj-title-quote')!.textContent).toBe('一页一页地读。 — Demo Author · Reading Notes 原');
+  expect(host.querySelector('[aria-label="查看英文原句"]')).not.toBeNull();
   expect(stats()).toEqual(['20.0', '3', '2']); await click('月'); expect(stats()).toEqual(['20.0', '3', '2']);
+  expect(host.querySelector('.lj-title-quote')!.textContent).toBe('一页一页地读。 — Demo Author · Reading Notes 原');
+  await click('原');
+  expect(host.querySelector('.lj-title-quote')!.textContent).toBe('One page at a time. — Demo Author · Reading Notes 译');
   await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="上一周期"]')!.click());
   expect(stats()).toEqual(['10.0', '3', '2']);
   const periodText = host.querySelector('.lj-period')!.textContent;
@@ -63,7 +70,7 @@ it('adds journey navigation without changing article and knowledge routes', asyn
 
 it('shows themed date tooltips on keyboard focus, dismisses with Escape and avoids native title tooltips', async () => {
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-22T12:00:00+08:00'));
-  await act(async () => root.render(<LearningJourney config={{ startedAt: Date.parse('2026-10-21T00:00:00+08:00'), timeZone: 'Asia/Shanghai', version: 1 }} intervals={[]} error="" tracking={false} quote="一言" />));
+  await act(async () => root.render(<LearningJourney config={{ startedAt: Date.parse('2026-10-21T00:00:00+08:00'), timeZone: 'Asia/Shanghai', version: 1 }} intervals={[]} error="" tracking={false} quote={{ text: "Read.", zh: "阅读。", author: "Demo Author", work: "Commonly attributed" }} />));
   const cells = host.querySelectorAll<HTMLButtonElement>('.lj-cell');
   const today = cells[cells.length - 1];
   expect(today.hasAttribute('title')).toBe(false);
