@@ -23,3 +23,8 @@ Marginalia-UE-*.zip
 # Local product requirements documents
 /PRD文档/
 /Marginalia_PRD_v0.1.md
+
+# Local launcher, screenshots and test logs
+/Start-Marginalia.cmd
+/verification/*.png
+/verification/*.log
