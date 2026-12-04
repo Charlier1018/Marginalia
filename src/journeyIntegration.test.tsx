@@ -72,6 +72,11 @@ it('shows themed date tooltips on keyboard focus, dismisses with Escape and avoi
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-22T12:00:00+08:00'));
   await act(async () => root.render(<LearningJourney config={{ startedAt: Date.parse('2026-10-21T00:00:00+08:00'), timeZone: 'Asia/Shanghai', version: 1 }} intervals={[]} error="" tracking={false} quote={{ text: "Read.", zh: "阅读。", author: "Demo Author", work: "Commonly attributed" }} />));
   const cells = host.querySelectorAll<HTMLButtonElement>('.lj-cell');
+  expect(host.querySelector('.lj-quote-source')).toBeNull();
+  expect(host.querySelector('.lj-title-quote')!.textContent).toBe('Read. 译');
+  await click('译');
+  expect(host.querySelector('.lj-title-quote')!.textContent).toBe('阅读。 原');
+  expect(host.querySelector('.lj-quote-source')).toBeNull();
   const today = cells[cells.length - 1];
   expect(today.hasAttribute('title')).toBe(false);
   await act(async () => today.focus());
