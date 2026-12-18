@@ -13,7 +13,7 @@ export function deepseekImportPlugin(): Plugin {
     configResolved(config) {
       key = process.env.DEEPSEEK_API_KEY || loadEnv(config.mode, config.envDir, 'DEEPSEEK_').DEEPSEEK_API_KEY || '';
       const authEnv = loadEnv(config.mode, config.envDir, ['VITE_SUPABASE_', 'AI_']);
-      for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'AI_ALLOWED_USER_ID']) {
+      for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']) {
         if (process.env[name] === undefined && authEnv[name]) process.env[name] = authEnv[name];
       }
       const analyticsEnv = loadEnv(config.mode, config.envDir, ['PRODUCT_ANALYTICS_', 'ANALYTICS_SUPABASE_']);

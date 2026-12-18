@@ -9,7 +9,7 @@ let aiCalls = 0;
 const mf = new Miniflare(convertV4MiniflareOptions({
   modules: true, scriptPath: '.wrangler/dry-run/index.js',
   compatibilityDate: '2026-11-26', compatibilityFlags: ['nodejs_compat'],
-  bindings: { VITE_SUPABASE_URL: 'https://auth.example', VITE_SUPABASE_PUBLISHABLE_KEY: 'public-test-key', AI_ALLOWED_USER_ID: 'owner', DEEPSEEK_API_KEY: 'mock-only', APP_ALLOWED_ORIGINS: 'https://reading.example' },
+  bindings: { VITE_SUPABASE_URL: 'https://auth.example', VITE_SUPABASE_PUBLISHABLE_KEY: 'public-test-key', DEEPSEEK_API_KEY: 'mock-only', APP_ALLOWED_ORIGINS: 'https://reading.example' },
   outboundService: async request => {
     const url = new URL(request.url);
     if (url.origin === 'https://auth.example' && url.pathname === '/auth/v1/user') return new Response(JSON.stringify({ id: 'owner' }));

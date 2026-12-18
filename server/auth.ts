@@ -17,15 +17,17 @@ export function protectAI(handler: Handler, getOrigins = () => process.env.APP_A
     if (!isAllowedOrigin(req.headers.origin, getOrigins())) { reply(403, '请求来源未获允许。'); return; }
     const url = process.env.VITE_SUPABASE_URL;
     const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-    const owner = process.env.AI_ALLOWED_USER_ID;
-    if (!url || !key || !owner) { reply(503, 'AI 登录权限尚未配置，请联系网站管理员。'); return; }
+    if (!url || !key) {
+      const missing = [!url && 'VITE_SUPABASE_URL', !key && 'VITE_SUPABASE_PUBLISHABLE_KEY'].filter(Boolean);
+      reply(503, `AI 登录配置尚未就绪，缺少服务端变量：${missing.join('、')}。请联系网站管理员。`); return;
+    }
     const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
     if (!token) { reply(401, '请先登录后使用 AI。'); return; }
     try {
       const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(10000) }) } });
       const { data, error } = await client.auth.getUser(token);
       if (error || !data.user) { reply(401, '登录已失效，请重新登录。'); return; }
-      if (data.user.id !== owner) { reply(403, '测试阶段仅网站所有者可使用 AI。'); return; }
+      if (data.user.is_anonymous) { reply(401, '请使用邮箱账号登录后使用 AI。'); return; }
     } catch { reply(503, '暂时无法验证登录状态，请稍后重试。'); return; }
     try {
       const quota = await consumeAIQuota(url, key, token);

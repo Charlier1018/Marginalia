@@ -28,6 +28,6 @@ AI 整理只处理已有材料，不生成新译文或讲解。「补充缺失�
 
 ## 配置与边界
 
-本地在项目根目录 `.env.local` 设置服务端密钥、Supabase 登录和所有者 UID，重启 `pnpm dev`。AI 仅允许网站所有者使用，并执行来源校验与额度检查。详见[登录](supabase-login.md)及[额度](ai-quota.md)。
+本地在项目根目录 `.env.local` 设置服务端密钥和 Supabase 登录，重启 `pnpm dev`。AI 允许所有已验证登录用户使用，并执行来源校验与额度检查。详见[登录](supabase-login.md)及[额度](ai-quota.md)。
 
 调用 AI 会将相关材料发送到 DeepSeek；取消请求不保证撤销已经产生的供应商用量。生产部署参考 [Cloudflare](cloudflare-deployment.md) 或 [Vercel](vercel-api-migration.md)，单独上传 `dist` 不会提供 AI 服务。

@@ -1,7 +1,7 @@
 # Vercel AI 接口与来源白名单
 
 本文说明 Vercel 部署配置；Cloudflare Workers 配置见 [Cloudflare 部署说明](cloudflare-deployment.md)。Vercel 方案由 GitHub 保存源代码，Vercel 托管 Vite 前端和 Node.js 服务端函数。
-目标为测试阶段仅允许本人调用 AI，后期再开放给登录用户。目前已迁移接口并实现来源白名单及本人 UID 身份校验，配置见 [Supabase 登录说明](supabase-login.md)。
+AI 向所有已验证登录用户开放，执行来源白名单、服务端身份校验及每账号额度检查，配置见 [Supabase 登录说明](supabase-login.md)。
 
 ## 接口
 

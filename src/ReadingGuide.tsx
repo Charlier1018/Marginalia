@@ -13,7 +13,7 @@ const chapters: Record<GuideChapter, { title: string; steps: Step[] }> = {
     { target: '[data-guide="knowledge"]', title: '阅读之后，还有回响', text: '知识库留下你收藏的批注；学习历程回看每周、每月的阅读投入。首次进入时，我们再介绍具体用法。' },
     { target: '.recent-articles', title: '快速回到最近的阅读', text: '这里展示最近导入的三篇文章。下方「本地存储与备份」可以备份和恢复阅读数据，首次打开时会有说明。' },
     { target: '.reading-paragraph .english', page: 'reader', title: '从一个词，留下一点思考', text: '这是网站自带的示例文章。阅读时用鼠标划选词句，会出现编辑工具，可高亮、加粗、下划线或写批注。结束引导后就能亲手试一试。' },
-    { target: '.assistant-launcher', title: '难懂的地方，问问阅读助手', text: '右下角的助手可以围绕当前文章交流，也可以引用划选内容提问。引导不会自动发起 AI 请求；测试阶段 AI 仅对网站所有者开放。' },
+    { target: '.assistant-launcher', title: '难懂的地方，问问阅读助手', text: '右下角的助手可以围绕当前文章交流，也可以引用划选内容提问。引导不会自动发起 AI 请求；登录后可使用 AI，并受账号调用额度限制。' },
     { target: '.organize-entry', title: '把值得留下的批注收藏起来', text: '读完后，点击文末「整理本篇」，挑选批注收藏到知识库。你也可以随时从账号菜单重新打开新手指引。' },
   ] },
   knowledge: { title: '知识库', steps: [

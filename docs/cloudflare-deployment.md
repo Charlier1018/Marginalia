@@ -26,7 +26,6 @@
 | --- | --- |
 | VITE_SUPABASE_URL | 现有 Supabase 项目地址 |
 | VITE_SUPABASE_PUBLISHABLE_KEY | 现有公开 Publishable Key |
-| AI_ALLOWED_USER_ID | 本人 UID |
 | APP_ALLOWED_ORIGINS | 正式 HTTPS 来源，多项用英文逗号分隔 |
 | DEEPSEEK_API_KEY | 实际密钥，必须以 Secret 保存，不放在 wrangler.jsonc 或构建变量中 |
 
@@ -37,13 +36,13 @@ wrangler.jsonc 的 keep_vars 保留控制台配置的普通运行时变量，避
 初次部署可以先获得 workers.dev 地址。Worker → Settings → Domains & Routes 添加 Custom Domain；按 Cloudflare 要求完成域名 DNS 接入并等待证书生效。域名名称由用户提供后再填写，不在代码中猜测或硬编码。
 
 将实际域名设置到 APP_ALLOWED_ORIGINS（例如 https://reading.example.com，不带路径）；Supabase Authentication → URL Configuration 的 Site URL 和 Redirect URLs 添加同一网址的根地址（末尾加 /）。更新运行时配置后按控制台要求部署生效。
-默认邮件链接登录、本人 UID 和已执行的 Supabase 额度 SQL 继续使用，无需重新建库。每日 50 次、60 秒 5 次在本地与线上共享。
+已执行的 Supabase 额度 SQL 继续使用，无需重新建库。每个登录账号每日 50 次、60 秒 5 次，在本地与线上共享。开放新用户的邮件登录前需配置自定义 SMTP 并开启注册，见 [登录配置](supabase-login.md)。
 
 剪藏扩展还需根据实际域名更新 worker.js 和 manifest.json，本次不猜测地址。换域名后浏览器本地文章不会自动迁移，先导出再在正式站点恢复。
 
 ## 发布后验收
 
-停止本地 Vite，检查网站、邮件回调、四类 AI 功能和流式回答；未登录返回 401、非本人返回 403、超限返回 429。未知 /api 路径应返回 JSON 404，而非网页 HTML。
+停止本地 Vite，检查网站、邮件回调、四类 AI 功能和流式回答；未登录或无效令牌返回 401、未授权来源返回 403、超限返回 429。未知 /api 路径应返回 JSON 404，而非网页 HTML。
 未配置登录、来源或额度时 AI 拒绝请求。测试与打包成功不等于已发布，需实际部署后验证 Cloudflare 网络到 Supabase 和 DeepSeek 的连通性。
 
 参考：

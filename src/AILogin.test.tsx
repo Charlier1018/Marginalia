@@ -6,7 +6,7 @@ import AILogin from './AILogin';
 const auth = vi.hoisted(() => ({ getSession: vi.fn(), signInWithOtp: vi.fn(), onAuthStateChange: vi.fn(), signOut: vi.fn() }));
 vi.mock('./auth', () => ({ authClient: { auth } }));
 
-it('sends a login link for an existing user and shows confirmation without enabling registration', async () => {
+it('sends a verification link and allows a first-time email account to register', async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
   auth.signInWithOtp.mockResolvedValue({ error: null });
@@ -24,8 +24,8 @@ it('sends a login link for an existing user and shows confirmation without enabl
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-    expect(auth.signInWithOtp).toHaveBeenCalledWith({ email: 'owner@example.com', options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/' } });
-    expect(container.textContent).toContain('登录邮件已发送');
+    expect(auth.signInWithOtp).toHaveBeenCalledWith({ email: 'owner@example.com', options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + '/' } });
+    expect(container.textContent).toContain('验证邮件已发送');
   } finally { await act(async () => root.unmount()); container.remove(); }
   expect(unsubscribe).toHaveBeenCalled();
 });
@@ -48,4 +48,21 @@ it('shows the signed-in nickname and email and updates to logged out after sign-
     expect(container.querySelector('summary')!.textContent).toBe('未登录');
     expect(container.querySelector('form')).not.toBeNull();
   } finally { await act(async () => root.unmount()); container.remove(); }
+});
+
+it.each([
+  ['signup_disabled', '当前暂未开放新用户注册'],
+  ['email_address_not_authorized', '登录邮件服务尚未向该邮箱开放'],
+])('explains provider setup failure %s without pretending the email was sent', async (code, message) => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+  auth.signInWithOtp.mockResolvedValue({ error: { code } });
+  auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
+  const container=document.createElement('div'); document.body.append(container); const root=createRoot(container);
+  try {
+    await act(async()=>root.render(<AILogin/>));
+    await act(async()=>container.querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+    expect(container.querySelector('[role="status"]')!.textContent).toContain(message);
+    expect(container.textContent).not.toContain('验证邮件已发送');
+  } finally { await act(async()=>root.unmount());container.remove(); }
 });

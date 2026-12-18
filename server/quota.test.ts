@@ -15,7 +15,6 @@ it.each([
 ] as const)('checks shared quotas before dispatching %s', async (path, handler) => {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://auth.example');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'public-key');
-  vi.stubEnv('AI_ALLOWED_USER_ID', 'owner');
   const upstream = vi.fn(); vi.stubGlobal('fetch', upstream);
   const server = createServer((req, res) => { void handler(req, res); });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
