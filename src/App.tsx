@@ -21,6 +21,7 @@ import { consumeClip } from './clipImport';
 import AutoBackupPanel from './AutoBackupPanel';
 import AILogin from './AILogin';
 import Onboarding from './ReadingGuide';
+import { useProductAnalytics } from './useProductAnalytics';
 
 function Reference({ label, children, detailId }: { label: string; children: string; detailId?: string }) {
   return <details className="reference" data-reading-detail={detailId}><summary><ChevronRight size={14} />{label}</summary><div className="reference-content">{children}</div></details>;
@@ -64,6 +65,7 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const main = useRef<HTMLElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  useProductAnalytics(!loading && !error, page === 'reader' ? activeId || undefined : undefined, main);
   const active = articles.find(a => a.id === activeId);
   useEffect(() => {
     let live = true;

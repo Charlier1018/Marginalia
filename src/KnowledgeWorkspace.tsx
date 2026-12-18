@@ -8,6 +8,7 @@ import type { Annotation, Article, KnowledgeEntry, Occurrence } from './model';
 import { articleVocabulary, resolveKnowledgeSource } from './vocabulary';
 import { saveVocabularyEdit } from './vocabularyStore';
 import KnowledgeCollection from './KnowledgeCollection';
+import { trackProductEvent } from './productAnalytics';
 
 function CollectionEditor({ record, entries, noteOnly, reference, onClose }: { record: Annotation; entries: KnowledgeEntry[]; noteOnly: boolean; reference?: { original: string; term?: string }; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -33,6 +34,8 @@ function CollectionEditor({ record, entries, noteOnly, reference, onClose }: { r
         if (noteOnly && reference) await saveVocabularyEdit({ ...record, term: expression.trim(), note }, reference.original, record.note, undefined, record.term);
         else if (noteOnly) await updatePersonalNote({ ...record, term: expression.trim() }, note);
         else await collectAnnotation({ ...record, note }, expression, meaning, merge ? 'merge' : undefined, existing?.id, reference ? { original: reference.original, previousText: record.note } : undefined);
+        if (!noteOnly) trackProductEvent('collection_saved');
+        else trackProductEvent('annotation_saved');
         onClose();
       } catch (e) { setError(e instanceof Error ? e.message : '保存失败，请重试。'); }
       finally { setBusy(false); }

@@ -8,6 +8,7 @@ import { referenceLossMessage } from './referenceChanges';
 import { prepareAIArticle } from './aiImporter';
 import { applyTranslations, requestTranslations } from './translateArticle';
 import ExtensionInstall from './ExtensionInstall';
+import { trackProductEvent, type ImportMethod } from './productAnalytics';
 
 export default function ImportDialog({ onClose, onSave, article, initialMaterial }: { onClose: () => void; onSave: (article: Article) => Promise<void>; article?: Article; initialMaterial?: string }) {
   const [draft, setDraft] = useState<ImportDraft>({ title: '', source: '', url: '', body: '', reference: article?.referenceText ?? '' });
@@ -21,6 +22,7 @@ export default function ImportDialog({ onClose, onSave, article, initialMaterial
   const request = useRef<AbortController | null>(null);
   const cached = useRef<{ key: string; article: Article } | null>(null);
   const inputKey = JSON.stringify([mode, material, draft]);
+  const importAttempt = useRef<{ key: string; id: string; method: ImportMethod } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); return () => request.current?.abort(); }, []);
   function close() { request.current?.abort(); onClose(); }
@@ -39,6 +41,10 @@ export default function ImportDialog({ onClose, onSave, article, initialMaterial
     request.current = null;
     setError('');
     const engine = useAI ? 'deepseek' : 'paste-rules';
+    if (!article && (mode === 'paste' ? material.trim() : draft.body.trim()) && importAttempt.current?.key !== inputKey) {
+      importAttempt.current = { key: inputKey, id: crypto.randomUUID(), method: mode === 'manual' ? 'manual' : initialMaterial ? 'extension' : 'paste' };
+      trackProductEvent('import_started', { import_id: importAttempt.current.id, method: importAttempt.current.method });
+    }
     try {
       if (cached.current?.key === inputKey && (mode !== 'paste' || article || cached.current.article.importData?.method === engine)) { setPreview(cached.current.article); return; }
       if (!article && mode === 'paste' && useAI) {
@@ -57,7 +63,7 @@ export default function ImportDialog({ onClose, onSave, article, initialMaterial
     const loss = article ? referenceLossMessage(article, preview) : null;
     if (loss && !window.confirm(loss)) return;
     setSaving(true);
-    try { await onSave(preview); } catch { setError('保存失败，请检查浏览器存储权限。内容仍保留在此窗口。'); setSaving(false); }
+    try { await onSave(preview); if (!article && importAttempt.current) trackProductEvent('import_saved', { import_id: importAttempt.current.id, method: importAttempt.current.method }); } catch { setError('保存失败，请检查浏览器存储权限。内容仍保留在此窗口。'); setSaving(false); }
   }
   return <dialog ref={dialog} className="import-dialog" aria-labelledby="import-title" aria-busy={organizing} onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
     <header className="dialog-heading"><div><span className="eyebrow">{article ? 'READING REFERENCES' : 'A NEW READING'}</span><h2 id="import-title">{preview ? '确认参考内容' : article ? '重新整理参考内容' : '留下一篇值得读的文章'}</h2></div><button className="icon-button" aria-label="关闭导入" disabled={saving} onClick={close}><X size={20} /></button></header>

@@ -4,12 +4,14 @@ import importArticle from '../api/import-article';
 import translateArticle from '../api/translate-article';
 import translateSelection from '../api/translate-selection';
 import assistantChat from '../api/assistant-chat';
+import productEvents from '../api/product-events';
 
 const routes = {
   '/api/import-article': importArticle,
   '/api/translate-article': translateArticle,
   '/api/translate-selection': translateSelection,
   '/api/assistant-chat': assistantChat,
+  '/api/product-events': productEvents,
 };
 
 const server = createServer((req, res) => {

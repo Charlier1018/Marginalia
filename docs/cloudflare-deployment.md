@@ -50,3 +50,18 @@ wrangler.jsonc 的 keep_vars 保留控制台配置的普通运行时变量，避
 - https://developers.cloudflare.com/workers/runtime-apis/nodejs/http/
 - https://developers.cloudflare.com/workers/static-assets/binding/
 - https://developers.cloudflare.com/workers/configuration/environment-variables/
+
+## 基础访问统计（Cloudflare Web Analytics）
+
+`marginalia.icu` 已在 Cloudflare Web Analytics 配置 Automatic setup。检查正式站点的公开 HTML，已发现一份自动注入的 beacon 统计脚本；站内不再添加手动脚本，也不需要额外构建变量。脚本注入不等于已验收看板收数。
+
+- 查看统计：Cloudflare → Web Analytics → `marginalia.icu`，按时间范围查看 Page views、Visits、来源及性能。
+- 验收：在真实浏览器访问正式网站，等待几分钟后刷新看板；若持续为零，检查浏览器 Network 中的 `beacon.min.js` 和 RUM 上报请求是否成功，以及广告/隐私插件是否拦截。
+- 代码本地调试不会经过正式域名的自动注入。主动访问正式站点进行测试仍可能计入统计。
+- 本次只使用基础访问与性能统计，不增加文章、批注或助手对话的上报。统计不能补回启用前的历史浏览量；Visits 不等于去重人数或 DAU，也不能据此得到文章阅读、导入成功率和留存。当前 hash 路由下不将其视为各功能页浏览量已准确拆分，先以站点级访问为准。
+
+官方说明：https://developers.cloudflare.com/web-analytics/get-started/
+
+## 产品行为统计
+
+行为埋点与基础访问统计独立，默认关闭。上线前需执行 Supabase 迁移、配置构建变量和后端 Secret，并完成测试事件验收。完整步骤和指标口径见[埋点实践教程](product-analytics.md)。

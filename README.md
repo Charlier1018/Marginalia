@@ -65,6 +65,10 @@ AI 包括文章整理、补充缺失译文、划词翻译和阅读助手，共�
 
 配置见 [Supabase 登录](docs/supabase-login.md) 和 [AI 额度](docs/ai-quota.md)。
 
+## 产品行为统计
+
+首版覆盖进入空间、导入开始/成功、有效阅读、批注保存与收藏成功。默认关闭，需完成 Supabase 建表、服务端 Secret 与构建配置后再启用。仅采集匿名操作元数据，不上传文章或批注正文；启用后可在「本地存储与备份」关闭。查看[埋点实践教程与上线步骤](docs/product-analytics.md)。
+
 ## 本地运行与检查
 
 需要 Node.js 20.19+ 或 22.12+、pnpm。复制 `.env.example` 为 `.env.local`，按需配置本地登录和 AI；不要将密钥加上 `VITE_` 前缀或提交到仓库。

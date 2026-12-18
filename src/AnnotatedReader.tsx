@@ -9,6 +9,7 @@ import { db, saveAnnotations } from './db';
 import { decorateParagraph, newAnnotation, selectionAnchors, styleCovered, toggleStyle, validAnchor } from './annotations';
 import { articleVocabulary, splitVocabulary } from './vocabulary';
 import { saveVocabularyEdit } from './vocabularyStore';
+import { trackProductEvent } from './productAnalytics';
 
 const names: Record<MarkKind, string> = { bold: '加粗', underline: '下划线', highlight: '高亮', note: '批注' };
 const styles = [
@@ -128,6 +129,7 @@ export default function AnnotatedReader({ article, drawer, setDrawer, panelHost,
     onSaveStateChange({ articleId: article.id, phase: 'saving' });
     try {
       await saveAnnotations(article.id, next);
+      if (next.some(note => note.kind === 'note' && note.note.trim() && (!records.some(old => old.id === note.id) || records.find(old => old.id === note.id)?.note !== note.note))) trackProductEvent('annotation_saved');
       setRecords(next); pending.current = null; setFailed(false);
       onSaveStateChange({ articleId: article.id, phase: 'saved' });
     } catch (e) {

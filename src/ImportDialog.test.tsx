@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ImportDialog from './ImportDialog';
 import { pasteSamples } from './pasteSamples';
+const analytics = vi.hoisted(() => vi.fn());
+vi.mock('./productAnalytics', () => ({ trackProductEvent: analytics }));
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 beforeEach(() => {
+  analytics.mockReset();
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   HTMLDialogElement.prototype.showModal = vi.fn();
   container = document.createElement('div');
@@ -45,9 +48,15 @@ it('keeps paste and manual drafts, preview edits and raw material through failed
   expect(container.querySelector<HTMLInputElement>('.import-preview input')!.value).toBe('Edited title');
   await act(async () => click('保存并开始阅读'));
   expect(container.textContent).toContain('保存失败');
+  expect(analytics.mock.calls.filter(call => call[0] === 'import_started')).toHaveLength(1);
+  expect(analytics.mock.calls.filter(call => call[0] === 'import_saved')).toHaveLength(0);
   expect(container.querySelector('pre')!.textContent).toBe(pasteSamples[2].text);
   await act(async () => click('保存并开始阅读'));
   expect(onSave).toHaveBeenCalledTimes(2);
+  const started = analytics.mock.calls.find(call => call[0] === 'import_started')!;
+  const saved = analytics.mock.calls.filter(call => call[0] === 'import_saved');
+  expect(saved).toHaveLength(1);
+  expect(saved[0][1].import_id).toBe(started[1].import_id);
   expect(onSave.mock.calls[1][0].title).toBe('Edited title');
   expect(onSave.mock.calls[1][0].importData.rawText).toBe(pasteSamples[2].text);
 });
@@ -155,4 +164,15 @@ it('offers a downloadable extension with browser instructions and retains paste 
   click('改用整篇粘贴');
   expect(container.querySelector<HTMLTextAreaElement>('#import-material')!.value).toBe('My article draft');
   expect(onSave).not.toHaveBeenCalled();
+});
+
+it.each(['extension','manual'] as const)('attributes received clips to the actual %s path', method => {
+  act(() => root.render(<ImportDialog initialMaterial="A little reading. Keep going." onClose={() => {}} onSave={vi.fn()} />));
+  if (method === 'manual') {
+    click('手动导入'); fill(container.querySelector('input')!, 'Manual article');
+    const body=container.querySelector<HTMLElement>('.rich-input')!;
+    act(()=>{body.innerHTML='<p>Read one page.</p>';body.dispatchEvent(new Event('input',{bubbles:true}));});
+    click('预览文章');
+  } else click('基础整理并预览');
+  expect(analytics.mock.calls.find(call=>call[0]==='import_started')?.[1].method).toBe(method);
 });

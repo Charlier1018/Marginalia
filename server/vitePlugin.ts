@@ -3,6 +3,7 @@ import { protectAI } from './auth';
 import { loadEnv, type Plugin } from 'vite';
 import { importMiddleware } from './deepseek';
 import { assistantChatMiddleware } from './assistantChat';
+import { productEvents } from './productAnalytics';
 
 export function deepseekImportPlugin(): Plugin {
   let key = '';
@@ -15,14 +16,20 @@ export function deepseekImportPlugin(): Plugin {
       for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'AI_ALLOWED_USER_ID']) {
         if (process.env[name] === undefined && authEnv[name]) process.env[name] = authEnv[name];
       }
+      const analyticsEnv = loadEnv(config.mode, config.envDir, ['PRODUCT_ANALYTICS_', 'ANALYTICS_SUPABASE_']);
+      for (const name of ['PRODUCT_ANALYTICS_ENABLED', 'ANALYTICS_SUPABASE_SECRET_KEY']) {
+        if (process.env[name] === undefined && analyticsEnv[name]) process.env[name] = analyticsEnv[name];
+      }
       origins = process.env.APP_ALLOWED_ORIGINS || loadEnv(config.mode, config.envDir, 'APP_').APP_ALLOWED_ORIGINS || '';
     },
     configureServer(server) { server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?')[0] === '/api/product-events') { void productEvents(req, res); return; }
       if (!['/api/import-article', '/api/translate-article', '/api/translate-selection', '/api/assistant-chat'].includes(req.url?.split('?')[0] || '')) { next(); return; }
       const handler = apiHandler(req.url?.split('?')[0] === '/api/assistant-chat' ? assistantChatMiddleware(() => key, () => origins) : importMiddleware(() => key, () => origins));
       void protectAI(handler, () => origins)(req, res);
     }); },
     configurePreviewServer(server) { server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?')[0] === '/api/product-events') { void productEvents(req, res); return; }
       if (!['/api/import-article', '/api/translate-article', '/api/translate-selection', '/api/assistant-chat'].includes(req.url?.split('?')[0] || '')) { next(); return; }
       const handler = apiHandler(req.url?.split('?')[0] === '/api/assistant-chat' ? assistantChatMiddleware(() => key, () => origins) : importMiddleware(() => key, () => origins));
       void protectAI(handler, () => origins)(req, res);
