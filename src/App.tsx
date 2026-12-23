@@ -20,6 +20,7 @@ import { updateWelcome } from './welcome';
 import { consumeClip } from './clipImport';
 import AutoBackupPanel from './AutoBackupPanel';
 import AILogin from './AILogin';
+import Feedback from './Feedback';
 import Onboarding from './ReadingGuide';
 import { useProductAnalytics } from './useProductAnalytics';
 
@@ -144,7 +145,7 @@ export default function App() {
       <button data-guide="knowledge" className={`nav-item ${page === 'knowledge' ? 'selected' : ''}`} onClick={openKnowledge}><Bookmark size={18} />知识库</button>
       <button className={`nav-item ${page === 'journey' ? 'selected' : ''}`} onClick={openJourney}><Clock3 size={18} />学习历程</button></div>
       <div className="sidebar-section"><div className="nav-label">最近导入</div><div className="recent-articles" tabIndex={0} role="region" aria-label="最近导入文章">{articles.slice(0, 3).map(a => <button key={a.id} className={`recent-article ${activeId === a.id ? 'active' : ''}`} onClick={() => setActiveId(a.id)}><span className="recent-dot" /><span>{a.title}</span></button>)}</div></div>
-      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(true)} aria-haspopup="dialog"><ShieldCheck size={16} /><span>本地存储与备份</span></button><AILogin onGuide={() => setGuideRequest(value => value + 1)} /></div>
+      <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(true)} aria-haspopup="dialog"><ShieldCheck size={16} /><span>本地存储与备份</span></button><Feedback /><AILogin onGuide={() => setGuideRequest(value => value + 1)} /></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div><span className="topbar-motto">A little reading, a lasting thought.</span><div className="topbar-appearance"><ThemeSwitcher /></div></header>

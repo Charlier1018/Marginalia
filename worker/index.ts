@@ -5,6 +5,7 @@ import translateArticle from '../api/translate-article';
 import translateSelection from '../api/translate-selection';
 import assistantChat from '../api/assistant-chat';
 import productEvents from '../api/product-events';
+import feedback from '../api/feedback';
 
 const routes = {
   '/api/import-article': importArticle,
@@ -12,6 +13,7 @@ const routes = {
   '/api/translate-selection': translateSelection,
   '/api/assistant-chat': assistantChat,
   '/api/product-events': productEvents,
+  '/api/feedback': feedback,
 };
 
 const server = createServer((req, res) => {
