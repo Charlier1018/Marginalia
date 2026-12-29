@@ -49,7 +49,8 @@ it('opens home, limits recent titles to three, retains backup controls and isola
   expect(host.querySelector('time')?.textContent).toMatch(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/);
   expect(host.querySelector('time')?.textContent).not.toMatch(/星期|月|日/);
   expect(host.querySelectorAll('.recent-article')).toHaveLength(3);
-  expect(host.querySelector('.sidebar-bottom .backup-trigger')).not.toBeNull();
+  expect(host.querySelector('.sidebar-bottom .ai-login summary')).not.toBeNull();
+  expect(host.querySelector('.sidebar-bottom .backup-trigger')).toBeNull();
   expect(host.querySelector('.sidebar-quote')).toBeNull();
   expect(host.textContent).not.toContain('这一句只在学习历程标题旁。');
   const sidebarJourney = Array.from(host.querySelectorAll<HTMLButtonElement>('.nav-item')).find(button => button.textContent === '学习历程')!;

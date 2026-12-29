@@ -47,3 +47,15 @@ it('reports missing configuration and mail failure without reporting success', a
   vi.stubEnv('FEEDBACK_RESEND_API_KEY', 'test-only'); fetchMail.mockResolvedValueOnce({ ok: false }); expect((await post()).status).toBe(502);
   fetchMail.mockRejectedValueOnce(new Error('private provider detail')); const result = await post(); expect(result.status).toBe(503); expect(result.body.error).not.toContain('private');
 });
+
+it('attaches a pasted PNG with a server-generated filename', async () => {
+  const screenshot = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJuUAAAAASUVORK5CYII=';
+  expect((await post({ ...body, screenshot })).status).toBe(200);
+  expect(JSON.parse(fetchMail.mock.calls[0][1].body).attachments).toEqual([{ filename: 'feedback.png', content: screenshot }]);
+});
+it('rejects non-image and oversized attachments before consuming quota', async () => {
+  expect((await post({ ...body, screenshot: 'Zm9v' })).status).toBe(400);
+  expect((await post({ ...body, screenshot: 'A'.repeat(6990512) })).status).toBe(413);
+  expect(mocks.rpc).not.toHaveBeenCalled();
+  expect(fetchMail).not.toHaveBeenCalled();
+});

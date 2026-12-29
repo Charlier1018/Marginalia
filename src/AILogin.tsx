@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { ChevronsUpDown, UserRound } from 'lucide-react';
+import { ChevronsUpDown, UserRound, ShieldCheck, MessageSquare, LogOut } from 'lucide-react';
 import { authClient } from './auth';
 import './aiLogin.css';
 
-export default function AILogin({ onGuide }: { onGuide?: () => void }) {
+export default function AILogin({ onGuide, onBackup, onFeedback }: { onGuide?: () => void; onBackup?: () => void; onFeedback?: () => void }) {
   const [email, setEmail] = useState('');
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
@@ -19,20 +19,40 @@ export default function AILogin({ onGuide }: { onGuide?: () => void }) {
     const { data } = authClient.auth.onAuthStateChange((_event, session) => { if (live) { setUser(session?.user || null); setReady(true); setMessage(''); } });
     return () => { live = false; data.subscription.unsubscribe(); };
   }, []);
+  const account = useRef<HTMLDetailsElement>(null);
+  function closeMenu() {
+    if (!account.current?.open) return;
+    account.current.open = false;
+    account.current.querySelector('summary')?.focus();
+  }
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      if (account.current?.open && !account.current.contains(event.target as Node)) account.current.open = false;
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, []);
   const client = authClient;
   const nickname = user && [user.user_metadata?.full_name, user.user_metadata?.name, user.user_metadata?.nickname].find(value => typeof value === 'string' && value.trim());
   const label = nickname || user?.email || (user ? '我的账号' : '未登录');
-  return <details className="ai-login"><summary aria-label={label} title={label}><span className="ai-account-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.6} /></span><span className="ai-account-name" title={label}>{label}</span><ChevronsUpDown size={14} aria-hidden="true" /></summary><div className="ai-login-panel">
+  return <details className="ai-login" ref={account} onKeyDown={event => { if (event.key === 'Escape') closeMenu(); }}><summary onContextMenu={event => {
+    event.preventDefault();
+    if (account.current) account.current.open = true;
+    event.currentTarget.focus();
+  }} aria-label={label} title={label}><span className="ai-account-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.6} /></span><span className="ai-account-name" title={label}>{label}</span><ChevronsUpDown size={14} aria-hidden="true" /></summary><div className="ai-login-panel">
     <div className="ai-account-heading"><p className="ai-login-heading">{user ? '我的账号' : '登录／注册阅读空间'}</p>{onGuide && <button className="ai-guide-link" type="button" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); onGuide(); }}>新手指引</button>}</div>
-    {user?.email && <p className="ai-account-email">{user.email}</p>}
-    <p>登录后可使用 AI，每分钟最多 5 次、每天最多 50 次。首次使用可通过邮箱链接注册。文章、批注与收藏保存在当前浏览器，登录不会开启云同步。</p>
-    {user ? <button disabled={busy || !ready || !client} onClick={async () => {
+    {nickname && user?.email && <p className="ai-account-email">{user.email}</p>}
+    {!user && <p>首次使用此邮箱登录后，将自动注册账号。</p>}
+    {user ? <div className="account-actions">
+      {onBackup && <button onClick={() => { closeMenu(); onBackup(); }}><ShieldCheck size={16} />本地存储与备份</button>}
+      {onFeedback && <button onClick={() => { closeMenu(); onFeedback(); }}><MessageSquare size={16} />意见反馈</button>}
+      <button disabled={busy || !ready || !client} onClick={async () => {
       if (!client) return;
       setBusy(true);
       try { const { error } = await client.auth.signOut(); setMessage(error ? '退出失败，请重试。' : '已退出登录。'); }
       catch { setMessage('退出失败，请重试。'); }
       finally { setBusy(false); }
-    }}>退出登录</button> : <form onSubmit={async event => {
+    }}><LogOut size={16} />退出登录</button></div> : <form onSubmit={async event => {
       event.preventDefault(); if (!client) return; setBusy(true); setMessage('');
       try {
         const { error } = await client.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + '/' } });

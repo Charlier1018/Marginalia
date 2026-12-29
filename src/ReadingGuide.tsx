@@ -11,7 +11,7 @@ const chapters: Record<GuideChapter, { title: string; steps: Step[] }> = {
     { target: '[data-guide="library"]', page: 'library', title: '文章，都留在这里', text: '文章库保存你导入的所有文章。右侧搜索框可以按标题查找，读过的文字随时都能回来。' },
     { target: '.import-button', title: '带来一篇想读的文章', text: '三种方式，按材料选择即可。现在先认识入口，稍后再导入自己的文章。', rows: ['浏览器扩展 · 在原网页点击剪藏，送回这里预览', '整篇粘贴 · 粘贴全文，整理正文与已有参考', '手动粘贴 · 分别填写正文、译文与讲解'] },
     { target: '[data-guide="knowledge"]', title: '阅读之后，还有回响', text: '知识库留下你收藏的批注；学习历程回看每周、每月的阅读投入。首次进入时，我们再介绍具体用法。' },
-    { target: '.recent-articles', title: '快速回到最近的阅读', text: '这里展示最近导入的三篇文章。下方「本地存储与备份」可以备份和恢复阅读数据，首次打开时会有说明。' },
+    { target: '.recent-articles', title: '快速回到最近的阅读', text: '这里展示最近导入的三篇文章。登录后可在左下角账号菜单中备份和恢复阅读数据。' },
     { target: '.reading-paragraph .english', page: 'reader', title: '从一个词，留下一点思考', text: '这是网站自带的示例文章。阅读时用鼠标划选词句，会出现编辑工具，可高亮、加粗、下划线或写批注。结束引导后就能亲手试一试。' },
     { target: '.assistant-launcher', title: '难懂的地方，问问阅读助手', text: '右下角的助手可以围绕当前文章交流，也可以引用划选内容提问。引导不会自动发起 AI 请求；登录后可使用 AI，并受账号调用额度限制。' },
     { target: '.organize-entry', title: '把值得留下的批注收藏起来', text: '读完后，点击文末「整理本篇」，挑选批注收藏到知识库。你也可以随时从账号菜单重新打开新手指引。' },
@@ -25,7 +25,7 @@ const chapters: Record<GuideChapter, { title: string; steps: Step[] }> = {
     { target: '.lj-switch', title: '按周或月，回看投入', text: '切换「周」「月」查看学习记录，也可以回看历史周期。记录衡量网站中的主动使用时长，不代表掌握程度；学习时长保存在本地，不包含在文章备份里。' },
   ] },
   backup: { title: '本地存储与备份', steps: [
-    { target: '.backup-trigger', page: 'backup-entry', title: '从这里打开备份面板', text: '左侧栏底部的「本地存储与备份」是入口。点击后，可以设置自动备份、手动导出或恢复数据。下一步带你看看面板。' },
+    { target: '.ai-login summary', page: 'backup-entry', title: '从这里打开备份面板', text: '登录后点击或右键打开左下角账号菜单，选择「本地存储与备份」，可以设置自动备份、手动导出或恢复数据。下一步带你看看面板。' },
     { target: '.backup-auto-section', page: 'backup-panel', title: '自动备份，需要先连接文件', text: '支持的浏览器中，开启后选择一个专用 JSON 文件。网站运行时，数据变化会更新这个文件；它不会保留历史版本，也不是云同步。' },
     { target: '.backup-manual-section', title: '手动导出，恢复前先备份', text: '「导出备份」下载当前数据；「恢复备份」会替换当前数据，开启的自动备份也会随之更新。恢复前请先另存一份现有数据。' },
     { target: '.backup-dialog footer', title: '哪些会保存，哪些不会', text: '备份包含文章、批注、知识库、来源和主题篮子，不含学习时长和助手对话。关闭备份窗口不会停止已开启的自动备份。' },

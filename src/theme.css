@@ -62,6 +62,6 @@
 :root[data-theme=dark] .lj-unknown{background:oklch(0.2617 0.02 142.0031);border-color:oklch(0.3957 0.0462 132.5593)}
 :root[data-theme=dark] .lj-cell.selected{outline-color:oklch(0.8645 0.0757 125.9481)}
 :root[data-theme=dark] :is(.responsive-card:focus-visible,.lj-stat:focus-visible,.article-row:focus-within,.knowledge-entry:focus-within){background-color:var(--night-hover);border-color:oklch(0.5632 0.0778 131.2484);box-shadow:0 8px 22px oklch(0 0 0 / 0.2)}
-@media(hover:hover) and (pointer:fine){:root[data-theme=dark] :is(.responsive-card:hover,.lj-stat:hover,.article-row:hover,.knowledge-entry:hover,.nav-item:hover){background-color:var(--night-hover);border-color:oklch(0.5632 0.0778 131.2484);box-shadow:0 8px 22px oklch(0 0 0 / 0.2)}}
+@media(hover:hover) and (pointer:fine){:root[data-theme=dark] :is(.responsive-card:hover,.lj-stat:hover,.article-row:hover,.knowledge-entry:hover,.nav-item:hover,.backup-trigger:hover){background-color:var(--night-hover);border-color:oklch(0.5632 0.0778 131.2484);box-shadow:0 8px 22px oklch(0 0 0 / 0.2)}}
 @media(max-width:1100px){.theme-switcher button>span{display:none}.theme-switcher button{width:29px;padding:5px}.topbar-appearance{gap:12px}}
 @media(max-width:760px){.topbar{gap:10px;padding-left:15px;padding-right:15px}.topbar-appearance{gap:8px}.theme-switcher button{width:27px;min-height:30px}.topbar-appearance .local-status{display:none}.theme-switcher{padding:2px;gap:1px}}
