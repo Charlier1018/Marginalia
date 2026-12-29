@@ -7,6 +7,8 @@ import type { Article } from './model';
 import ImportDialog from './ImportDialog';
 import AnnotatedReader from './AnnotatedReader';
 import KnowledgeWorkspace from './KnowledgeWorkspace';
+import LittleWorld from './LittleWorld';
+import { useWorldReading } from './useWorldReading';
 import LearningJourney from './LearningJourney';
 import Home from './Home';
 import ThemeSwitcher from './ThemeSwitcher';
@@ -68,6 +70,7 @@ export default function App() {
   const file = useRef<HTMLInputElement>(null);
   useProductAnalytics(!loading && !error, page === 'reader' ? activeId || undefined : undefined, main);
   const active = articles.find(a => a.id === activeId);
+  useWorldReading(!loading && !importing && !referenceArticle && !backup && ((page === 'reader' && !!active) || page === 'knowledge'), setNotice);
   useEffect(() => {
     let live = true;
     loadArticles().then(items => { if (live) { setArticles(items); setLoading(false); } })
@@ -148,12 +151,12 @@ export default function App() {
       <div className="sidebar-bottom"><button className="backup-trigger" aria-label="本地存储与备份" onClick={() => setBackup(true)} aria-haspopup="dialog"><ShieldCheck size={16} /><span>本地存储与备份</span></button><Feedback /><AILogin onGuide={() => setGuideRequest(value => value + 1)} /></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div><span className="topbar-motto">A little reading, a lasting thought.</span><div className="topbar-appearance"><ThemeSwitcher /></div></header>
+      <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'world' ? '休闲空间' : page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div><span className="topbar-motto">A little reading, a lasting thought.</span><div className="topbar-appearance"><ThemeSwitcher /></div></header>
       {error && <div className="error-banner" role="alert">{error}<button className="icon-button" aria-label="关闭错误提示" onClick={() => setError('')}><X size={16} /></button></div>}
             <AutoBackupPanel visible={backup} ready={!loading && !error} onOpen={() => setBackup(true)} onClose={() => setBackup(false)} onExport={() => void exportBackup()} onRestore={() => file.current?.click()} />
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={e => { const selected = e.target.files?.[0]; if (selected) void importBackup(selected); e.target.value = ''; }} />
       <div className={`reading-workspace ${drawerOpen && active && page === 'reader' ? 'panel-open' : ''}`}><main ref={main} className="main-scroll">
-        {loading ? <div className="empty-state">正在打开你的阅读空间…</div> : page === 'home' ? <Home articles={articles} knowledgeCount={knowledgeCount} lastReadId={lastReadId} journey={journey} onRead={setActiveId} onImport={() => setImporting(true)} onLibrary={() => setActiveId(null)} onKnowledge={openKnowledge} onJourney={openJourney} /> : page === 'journey' ? <LearningJourney {...journey} quote={quote} /> : page === 'knowledge' || (page === 'organize' && active) ? <KnowledgeWorkspace key={page + (active?.id || '')} article={page === 'organize' ? active : undefined} onRead={openSource} onLibrary={() => setActiveId(null)} /> : active ? <div className="reader-layout">
+        {loading ? <div className="empty-state">正在打开你的阅读空间…</div> : page === 'home' ? <Home articles={articles} knowledgeCount={knowledgeCount} lastReadId={lastReadId} journey={journey} onRead={setActiveId} onImport={() => setImporting(true)} onLibrary={() => setActiveId(null)} onKnowledge={openKnowledge} onJourney={openJourney} /> : page === 'world' ? <LittleWorld back={openJourney} /> : page === 'journey' ? <LearningJourney {...journey} quote={quote} /> : page === 'knowledge' || (page === 'organize' && active) ? <KnowledgeWorkspace key={page + (active?.id || '')} article={page === 'organize' ? active : undefined} onRead={openSource} onLibrary={() => setActiveId(null)} /> : active ? <div className="reader-layout">
           <div className="reader-toolbar"><button className="text-button back-button" onClick={() => setActiveId(null)}><ArrowLeft size={15} />返回文章库</button><div className="reader-tools"><button className="text-button" onClick={() => openOrganize(active.id)}>整理本篇</button><SaveStatus state={saveState.articleId === active.id ? saveState : { articleId: active.id, phase: 'loading' }} /><div className="font-control"><button className={`icon-button type-button ${fontMenu ? 'on' : ''}`} aria-label="阅读字号" aria-expanded={fontMenu} onClick={() => setFontMenu(!fontMenu)}>Aa</button>{fontMenu && <div className="font-popover"><span>正文字号</span><button className="icon-button" aria-label="减小字号" disabled={fontSize <= 16} onClick={() => setFontSize(fontSize - 1)}><Minus size={15} /></button><span>{fontSize}</span><button className="icon-button" aria-label="增大字号" disabled={fontSize >= 28} onClick={() => setFontSize(fontSize + 1)}><Plus size={15} /></button></div>}</div>{active.url && <a className="icon-button" href={active.url} target="_blank" rel="noopener noreferrer" aria-label="打开原文"><ArrowUpRight size={18} /></a>}</div></div>
           <article className="reader" style={{ '--reading-size': `${fontSize}px` } as React.CSSProperties}>
             <div className="article-kicker"><span className="source-pill">{active.source || '个人导入'}</span><span>ENGLISH READING</span>{active.sample && <span className="sample-badge">示例文章</span>}</div>

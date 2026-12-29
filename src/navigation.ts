@@ -4,7 +4,7 @@ function route(hash = window.location.hash) {
   const match = /^#\/article\/([^/]+)(?:\/(organize)|\/note\/([^/]+))?$/.exec(hash);
   try {
     return { articleId: match ? decodeURIComponent(match[1]) || null : null,
-      page: hash === '#/journey' ? 'journey' : hash === '#/knowledge' ? 'knowledge' : match?.[2] ? 'organize' : match ? 'reader' : hash === '#/library' ? 'library' : 'home',
+      page: hash === '#/world' ? 'world' : hash === '#/journey' ? 'journey' : hash === '#/knowledge' ? 'knowledge' : match?.[2] ? 'organize' : match ? 'reader' : hash === '#/library' ? 'library' : 'home',
       annotationId: match?.[3] ? decodeURIComponent(match[3]) : undefined };
   } catch { return { articleId: null, page: 'home', annotationId: undefined }; }
 }
@@ -32,7 +32,7 @@ export function useNavigation() {
   }, []);
   function go(hash: string) {
     if (hash === window.location.hash) return;
-    window.history.pushState({ marginalia: hash === '#/journey' ? 'journey' : hash === '#/library' ? 'library' : hash ? hash.includes('article') ? 'article' : 'knowledge' : 'home' }, '', baseURL() + hash);
+    window.history.pushState({ marginalia: hash === '#/world' ? 'world' : hash === '#/journey' ? 'journey' : hash === '#/library' ? 'library' : hash ? hash.includes('article') ? 'article' : 'knowledge' : 'home' }, '', baseURL() + hash);
     setCurrent(route());
   }
   function navigate(id: string | null) { go(id ? articlePath(id) : '#/library'); }
