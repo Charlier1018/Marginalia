@@ -1,7 +1,8 @@
+import type { ProgressDB } from './accountProgress';
 import { useEffect } from 'react';
 import { changeWorld, credit } from './world';
 
-export function useWorldReading(reading: boolean, notify: (message: string) => void) {
+export function useWorldReading(reading: boolean, notify: (message: string) => void, progress?: ProgressDB) {
   useEffect(() => {
     if (!reading) return;
     let start: number | null = null;
@@ -9,7 +10,7 @@ export function useWorldReading(reading: boolean, notify: (message: string) => v
       const end = Date.now();
       if (start !== null && end > start && end - start <= 30000) {
         const from = start;
-        void changeWorld(w => credit(w, from, end)).then(n => {
+        void changeWorld(w => credit(w, from, end), progress).then(n => {
           if (n) notify(`露珠 +${n}`);
         }).catch(() => notify('休闲空间的阅读进度保存失败'));
       }
@@ -31,5 +32,5 @@ export function useWorldReading(reading: boolean, notify: (message: string) => v
       window.removeEventListener('pageshow', update);
       flush();
     };
-  }, [reading, notify]);
+  }, [reading, notify, progress]);
 }

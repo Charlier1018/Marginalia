@@ -30,7 +30,7 @@ function Reference({ label, children, detailId }: { label: string; children: str
   return <details className="reference" data-reading-detail={detailId}><summary><ChevronRight size={14} />{label}</summary><div className="reference-content">{children}</div></details>;
 }
 
-export default function App() {
+export default function App({progress, onSync}: {progress?: import('./accountProgress').ProgressDB; onSync?: () => void} = {}) {
   useEffect(() => {
     const originalTitle = document.title;
     const updateTitle = () => { document.title = document.hidden ? '等你翻页 ˙ᵕ˙' : originalTitle; };
@@ -38,7 +38,7 @@ export default function App() {
     updateTitle();
     return () => { document.removeEventListener('visibilitychange', updateTitle); document.title = originalTitle; };
   }, []);
-  const journey = useJourney();
+  const journey = useJourney(progress);
   const [quote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]);
   const [articles, setArticles] = useState<Article[]>([]);
   const { articleId: activeId, navigate: setActiveId, reset: resetNavigation, page, annotationId, openKnowledge, openOrganize, openSource, openJourney, openHome } = useNavigation();
@@ -71,7 +71,7 @@ export default function App() {
   const file = useRef<HTMLInputElement>(null);
   useProductAnalytics(!loading && !error, page === 'reader' ? activeId || undefined : undefined, main);
   const active = articles.find(a => a.id === activeId);
-  useWorldReading(!loading && !importing && !referenceArticle && !backup && !feedbackOpen && ((page === 'reader' && !!active) || page === 'knowledge'), setNotice);
+  useWorldReading(!loading && !importing && !referenceArticle && !backup && !feedbackOpen && ((page === 'reader' && !!active) || page === 'knowledge'), setNotice, progress);
   useEffect(() => {
     let live = true;
     loadArticles().then(items => { if (live) { setArticles(items); setLoading(false); } })
@@ -149,7 +149,7 @@ export default function App() {
       <button data-guide="knowledge" className={`nav-item ${page === 'knowledge' ? 'selected' : ''}`} onClick={openKnowledge}><Bookmark size={18} />知识库</button>
       <button className={`nav-item ${page === 'journey' ? 'selected' : ''}`} onClick={openJourney}><Clock3 size={18} />学习历程</button></div>
       <div className="sidebar-section"><div className="nav-label">最近导入</div><div className="recent-articles" tabIndex={0} role="region" aria-label="最近导入文章">{articles.slice(0, 3).map(a => <button key={a.id} className={`recent-article ${activeId === a.id ? 'active' : ''}`} onClick={() => setActiveId(a.id)}><span className="recent-dot" /><span>{a.title}</span></button>)}</div></div>
-      <div className="sidebar-bottom"><AILogin onBackup={() => setBackup(true)} onFeedback={() => setFeedbackOpen(true)} onGuide={() => setGuideRequest(value => value + 1)} /></div>
+      <div className="sidebar-bottom"><AILogin onSync={onSync} onBackup={() => setBackup(true)} onFeedback={() => setFeedbackOpen(true)} onGuide={() => setGuideRequest(value => value + 1)} /></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb"><button onClick={() => { if (['reader', 'organize', 'library'].includes(page)) setActiveId(null); }}>{page === 'world' ? '休闲空间' : page === 'home' ? '阅读角' : page === 'journey' ? '学习历程' : page === 'knowledge' ? '知识库' : '文章库'}</button>{active && <><ChevronRight size={13} /><span>{page === 'organize' ? '整理本篇' : '阅读'}</span></>}</div><span className="topbar-motto">A little reading, a lasting thought.</span><div className="topbar-appearance"><ThemeSwitcher /></div></header>
@@ -157,7 +157,7 @@ export default function App() {
             <AutoBackupPanel visible={backup} ready={!loading && !error} onOpen={() => setBackup(true)} onClose={() => setBackup(false)} onExport={() => void exportBackup()} onRestore={() => file.current?.click()} />
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={e => { const selected = e.target.files?.[0]; if (selected) void importBackup(selected); e.target.value = ''; }} />
       <div className={`reading-workspace ${drawerOpen && active && page === 'reader' ? 'panel-open' : ''}`}><main ref={main} className="main-scroll">
-        {loading ? <div className="empty-state">正在打开你的阅读空间…</div> : page === 'home' ? <Home articles={articles} knowledgeCount={knowledgeCount} lastReadId={lastReadId} journey={journey} onRead={setActiveId} onImport={() => setImporting(true)} onLibrary={() => setActiveId(null)} onKnowledge={openKnowledge} onJourney={openJourney} /> : page === 'world' ? <LittleWorld back={openJourney} /> : page === 'journey' ? <LearningJourney {...journey} quote={quote} /> : page === 'knowledge' || (page === 'organize' && active) ? <KnowledgeWorkspace key={page + (active?.id || '')} article={page === 'organize' ? active : undefined} onRead={openSource} onLibrary={() => setActiveId(null)} /> : active ? <div className="reader-layout">
+        {loading ? <div className="empty-state">正在打开你的阅读空间…</div> : page === 'home' ? <Home articles={articles} knowledgeCount={knowledgeCount} lastReadId={lastReadId} journey={journey} onRead={setActiveId} onImport={() => setImporting(true)} onLibrary={() => setActiveId(null)} onKnowledge={openKnowledge} onJourney={openJourney} /> : page === 'world' ? <LittleWorld progress={progress} back={openJourney} /> : page === 'journey' ? <LearningJourney {...journey} quote={quote} /> : page === 'knowledge' || (page === 'organize' && active) ? <KnowledgeWorkspace key={page + (active?.id || '')} article={page === 'organize' ? active : undefined} onRead={openSource} onLibrary={() => setActiveId(null)} /> : active ? <div className="reader-layout">
           <div className="reader-toolbar"><button className="text-button back-button" onClick={() => setActiveId(null)}><ArrowLeft size={15} />返回文章库</button><div className="reader-tools"><button className="text-button" onClick={() => openOrganize(active.id)}>整理本篇</button><SaveStatus state={saveState.articleId === active.id ? saveState : { articleId: active.id, phase: 'loading' }} /><div className="font-control"><button className={`icon-button type-button ${fontMenu ? 'on' : ''}`} aria-label="阅读字号" aria-expanded={fontMenu} onClick={() => setFontMenu(!fontMenu)}>Aa</button>{fontMenu && <div className="font-popover"><span>正文字号</span><button className="icon-button" aria-label="减小字号" disabled={fontSize <= 16} onClick={() => setFontSize(fontSize - 1)}><Minus size={15} /></button><span>{fontSize}</span><button className="icon-button" aria-label="增大字号" disabled={fontSize >= 28} onClick={() => setFontSize(fontSize + 1)}><Plus size={15} /></button></div>}</div>{active.url && <a className="icon-button" href={active.url} target="_blank" rel="noopener noreferrer" aria-label="打开原文"><ArrowUpRight size={18} /></a>}</div></div>
           <article className="reader" style={{ '--reading-size': `${fontSize}px` } as React.CSSProperties}>
             <div className="article-kicker"><span className="source-pill">{active.source || '个人导入'}</span><span>ENGLISH READING</span>{active.sample && <span className="sample-badge">示例文章</span>}</div>

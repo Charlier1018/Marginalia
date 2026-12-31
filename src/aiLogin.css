@@ -34,3 +34,12 @@
 .account-actions button:hover, .account-actions button:focus-visible { background: #e7ecdf; }
 :root[data-theme=dark] .account-actions button:is(:hover,:focus-visible) { background: var(--night-hover); }
 .ai-login-panel [role=status]:empty { display: none; }
+
+.account-sync-popup {
+  position: fixed; top: 18px; right: 18px; z-index: 1100;
+  max-width: min(320px, calc(100vw - 36px)); padding: 14px 20px;
+  color: #354632; background: #fffef8; border: 1px solid #c3cfb8;
+  border-radius: 10px; box-shadow: 0 5px 22px #20302026; font-size: 14px;
+}
+.account-sync-popup div { display: flex; gap: 14px; margin-top: 8px; }
+:root[data-theme=dark] .account-sync-popup { background: var(--night-raised); color: var(--night-ink); border-color: var(--night-line); }

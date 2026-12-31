@@ -28,7 +28,7 @@ it('carries time across midnight and counts distinct days before unlocking once'
   const midnight = Date.UTC(2026, 11, 1);
   credit(w, midnight-cycle/2, midnight+cycle/2);
   expect(w).toMatchObject({ dew: 1, days: 0 });
-  expect(() => place(w,'flowers',1,50)).toThrow();
+  expect(() => place(w,'sapling',1,50)).toThrow();
   for (let i=0; i<7; i++) {
     const start = midnight + i*86400000;
     credit(w,start,start+cycle);
@@ -51,4 +51,22 @@ it('refunds a previously saved cabin once across concurrent demolition requests'
   const saved = await readWorld();
   expect(saved).toMatchObject({ wood: 5, stone: 3, dew: 0 });
   expect(saved?.objects.some(o => o.id === 'old-cabin')).toBe(false);
+});
+
+it('recycles flowers and grows seeds using distinct study time after planting', () => {
+  const w = newWorld();
+  const flower = w.objects.find(o => o.kind === 'flowers')!;
+  interact(w, flower.id, 'flowers');
+  expect(w.seeds).toBe(2);
+  place(w, 'sprout', 0, 60);
+  const sprout = w.objects.at(-1)!;
+  const start = sprout.plantedAt!, hour = 3600000;
+  credit(w, start - hour, start + hour);
+  credit(w, start, start + hour);
+  expect(sprout.kind).toBe('sprout');
+  expect(sprout.growthMs).toBe(hour);
+  credit(w, start + 3*hour, start + 4*hour);
+  expect(sprout.kind).toBe('flowers');
+  interact(w, sprout.id, 'flowers');
+  expect(w.seeds).toBe(3);
 });

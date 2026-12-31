@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { ChevronsUpDown, UserRound, ShieldCheck, MessageSquare, LogOut } from 'lucide-react';
+import { ChevronsUpDown, UserRound, ShieldCheck, MessageSquare, RefreshCw, LogOut } from 'lucide-react';
 import { authClient } from './auth';
 import './aiLogin.css';
 
-export default function AILogin({ onGuide, onBackup, onFeedback }: { onGuide?: () => void; onBackup?: () => void; onFeedback?: () => void }) {
+export default function AILogin({ onGuide, onBackup, onFeedback, onSync }: { onGuide?: () => void; onBackup?: () => void; onFeedback?: () => void; onSync?: () => void }) {
   const [email, setEmail] = useState('');
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
@@ -44,6 +44,7 @@ export default function AILogin({ onGuide, onBackup, onFeedback }: { onGuide?: (
     {nickname && user?.email && <p className="ai-account-email">{user.email}</p>}
     {!user && <p>首次使用此邮箱登录后，将自动注册账号。</p>}
     {user ? <div className="account-actions">
+      {onSync && <button type="button" onClick={() => { closeMenu(); onSync(); }}><RefreshCw size={16} />立即同步</button>}
       {onBackup && <button onClick={() => { closeMenu(); onBackup(); }}><ShieldCheck size={16} />本地存储与备份</button>}
       {onFeedback && <button onClick={() => { closeMenu(); onFeedback(); }}><MessageSquare size={16} />意见反馈</button>}
       <button disabled={busy || !ready || !client} onClick={async () => {

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { liveQuery } from 'dexie';
-import { db } from './db';
+import type { ProgressDB } from './accountProgress';
+import { db as guestDB } from './db';
 import { ActivityClock } from './activityClock';
 import type { ActivityInterval, JourneyConfig } from './journey';
 
-export function useJourney() {
+export function useJourney(db: ProgressDB = guestDB) {
   const [config, setConfig] = useState<JourneyConfig>();
   const [intervals, setIntervals] = useState<ActivityInterval[]>([]);
   const [error, setError] = useState('');
@@ -17,9 +18,15 @@ export function useJourney() {
       if (!saved) await db.meta.put({ key: 'journey', value: JSON.stringify(value) });
       if (!disposed) setConfig(value);
     }).catch(() => { if (!disposed) setError('无法保存学习记录，请检查浏览器存储权限。'); });
+    const settings = liveQuery(() => db.meta.get('journey')).subscribe(row => {
+      if (row && !disposed) setConfig(old => {
+        const next: JourneyConfig = JSON.parse(row.value);
+        return old?.startedAt === next.startedAt && old.timeZone === next.timeZone ? old : next;
+      });
+    });
     const subscription = liveQuery(() => db.activity.toArray()).subscribe({ next: setIntervals, error: () => setError('学习记录暂时无法读取，请刷新重试。') });
-    return () => { disposed = true; subscription.unsubscribe(); };
-  }, []);
+    return () => { disposed = true; settings.unsubscribe(); subscription.unsubscribe(); };
+  }, [db]);
   useEffect(() => {
     if (!config) return;
     const available = () => document.documentElement.dataset.welcome !== 'pending' && document.visibilityState === 'visible' && document.hasFocus();
@@ -44,6 +51,6 @@ export function useJourney() {
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('blur', stop); window.removeEventListener('pagehide', stop);
     };
-  }, [config]);
+  }, [config, db]);
   return { config, intervals, error, tracking };
 }
